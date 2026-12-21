@@ -24,25 +24,29 @@
         }
         input {
             width: 100%; padding: 12px; border-radius: 12px; border: 1px solid #241f46;
-            background: #0d0b1a; color: #fff; font-size: 14px; margin-bottom: 14px; text-align: center;
+            background: #0d0b1a; color: #fff; font-size: 14px; margin-bottom: 12px; text-align: center;
+            outline: none;
         }
+        input:focus { border-color: #7c3aed; }
         button {
             width: 100%; padding: 12px; border: none; border-radius: 12px;
             background: linear-gradient(90deg, #7c3aed, #2563eb);
             color: #fff; font-size: 14px; font-weight: 700; cursor: pointer;
+            margin-top: 4px;
         }
     </style>
 </head>
 <body>
     <div class="card">
         <h1>لوحة تحكم الأدمن</h1>
-        <p>أدخل كلمة مرور الإدارة للمتابعة</p>
+        <p>أدخل اسم المستخدم وكلمة المرور للمتابعة</p>
         {% with messages = get_flashed_messages() %}
           {% if messages %}
             {% for msg in messages %}<div class="alert">{{ msg }}</div>{% endfor %}
           {% endif %}
         {% endwith %}
         <form method="POST">
+            <input type="text" name="username" placeholder="اسم المستخدم" required>
             <input type="password" name="password" placeholder="كلمة المرور" required>
             <button type="submit">دخول</button>
         </form>
