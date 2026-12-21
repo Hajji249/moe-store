@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>دخول الأدمن | Moe Store</title>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;700;800&display=swap" rel="stylesheet">
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Cairo', sans-serif; }
+        body {
+            background: #090814; color: #f8fafc;
+            max-width: 480px; margin: 0 auto; min-height: 100vh;
+            display: flex; align-items: center; justify-content: center; padding: 16px;
+        }
+        .card {
+            width: 100%; background: #131126; border: 1px solid #241f46;
+            border-radius: 18px; padding: 24px 18px; text-align: center;
+        }
+        h1 { font-size: 20px; margin-bottom: 6px; color: #c4b5fd; }
+        p { font-size: 12px; color: #94a3b8; margin-bottom: 16px; }
+        .alert {
+            padding: 9px; border-radius: 10px; font-size: 12px; margin-bottom: 12px;
+            background: rgba(239,68,68,0.15); border: 1px solid #ef4444; color: #fca5a5;
+        }
+        input {
+            width: 100%; padding: 12px; border-radius: 12px; border: 1px solid #241f46;
+            background: #0d0b1a; color: #fff; font-size: 14px; margin-bottom: 14px; text-align: center;
+        }
+        button {
+            width: 100%; padding: 12px; border: none; border-radius: 12px;
+            background: linear-gradient(90deg, #7c3aed, #2563eb);
+            color: #fff; font-size: 14px; font-weight: 700; cursor: pointer;
+        }
+    </style>
+</head>
+<body>
+    <div class="card">
+        <h1>لوحة تحكم الأدمن</h1>
+        <p>أدخل كلمة مرور الإدارة للمتابعة</p>
+        {% with messages = get_flashed_messages() %}
+          {% if messages %}
+            {% for msg in messages %}<div class="alert">{{ msg }}</div>{% endfor %}
+          {% endif %}
+        {% endwith %}
+        <form method="POST">
+            <input type="password" name="password" placeholder="كلمة المرور" required>
+            <button type="submit">دخول</button>
+        </form>
+    </div>
+</body>
+</html>
