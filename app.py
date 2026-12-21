@@ -1,15 +1,24 @@
-from flask import Flask, render_template, jsonify
+from flask import Flask, render_template, request, redirect, url_for, session, flash, jsonify
+from werkzeug.security import generate_password_hash, check_password_hash
 import sqlite3
 import os
+from functools import wraps
 
 app = Flask(__name__)
+app.secret_key = os.environ.get("SECRET_KEY", "moe-store-secret-key-2026-change-me")
 DB_PATH = "moe_store.db"
 
-def init_db():
-    if os.path.exists(DB_PATH):
-        return
+
+def get_db():
     conn = sqlite3.connect(DB_PATH)
+    conn.row_factory = sqlite3.Row
+    return conn
+
+
+def init_db():
+    conn = get_db()
     c = conn.cursor()
+
     c.execute("""
         CREATE TABLE IF NOT EXISTS products (
             id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -20,39 +29,189 @@ def init_db():
             icon TEXT
         )
     """)
-    sample_products = [
-        ("شحن شدات ببجي - 60 UC", "شحن الألعاب", "1,200 SDG", "فوري", "🎮"),
-        ("شحن شدات ببجي - 325 UC", "شحن الألعاب", "6,000 SDG", "الأكثر طلباً", "🔥"),
-        ("جواهر فري فاير - 100 جوهرة", "شحن الألعاب", "1,100 SDG", "فوري", "💎"),
-        ("عملات تيك توك - 70 عملة", "شحن الألعاب", "1,500 SDG", "فوري", "🎵"),
-        ("اشتراك ChatGPT Plus (شهر)", "اشتراكات رقمية", "25,000 SDG", "ضمان كامل", "🤖"),
-        ("اشتراك Gemini Pro / AI Plus", "اشتراكات رقمية", "22,000 SDG", "جديد", "✨"),
-        ("بطاقة جوجل بلاي 10$", "البطاقات الرقمية", "24,000 SDG", "فوري", "🎁"),
-        ("خدمات زيادة متابعين SMM", "خدمات إلكترونية", "تبدأ من 500 SDG", "سريع", "🚀"),
-    ]
-    c.executemany(
-        "INSERT INTO products (name, category, price, badge, icon) VALUES (?, ?, ?, ?, ?)",
-        sample_products,
-    )
+
+    c.execute("""
+        CREATE TABLE IF NOT EXISTS users (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            full_name TEXT NOT NULL,
+            phone TEXT UNIQUE NOT NULL,
+            password_hash TEXT NOT NULL,
+            wallet_balance INTEGER DEFAULT 0,
+            created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+        )
+    """)
+
+    c.execute("""
+        CREATE TABLE IF NOT EXISTS wallet_transactions (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            user_id INTEGER NOT NULL,
+            tx_type TEXT NOT NULL,
+            amount INTEGER NOT NULL,
+            note TEXT,
+            status TEXT DEFAULT 'قيد المراجعة',
+            created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+            FOREIGN KEY (user_id) REFERENCES users (id)
+        )
+    """)
+
+    count = c.execute("SELECT COUNT(*) FROM products").fetchone()[0]
+    if count == 0:
+        sample_products = [
+            ("شحن شدات ببجي - 60 UC", "شحن الألعاب", "1,200 SDG", "فوري", "🎮"),
+            ("شحن شدات ببجي - 325 UC", "شحن الألعاب", "6,000 SDG", "الأكثر طلباً", "🔥"),
+            ("جواهر فري فاير - 100 جوهرة", "شحن الألعاب", "1,100 SDG", "فوري", "💎"),
+            ("عملات تيك توك - 70 عملة", "شحن الألعاب", "1,500 SDG", "فوري", "🎵"),
+            ("اشتراك ChatGPT Plus (شهر)", "اشتراكات رقمية", "25,000 SDG", "ضمان كامل", "🤖"),
+            ("اشتراك Gemini Pro / AI Plus", "اشتراكات رقمية", "22,000 SDG", "جديد", "✨"),
+            ("بطاقة جوجل بلاي 10$", "البطاقات الرقمية", "24,000 SDG", "فوري", "🎁"),
+            ("خدمات زيادة متابعين SMM", "خدمات إلكترونية", "تبدأ من 500 SDG", "سريع", "🚀"),
+        ]
+        c.executemany(
+            "INSERT INTO products (name, category, price, badge, icon) VALUES (?, ?, ?, ?, ?)",
+            sample_products,
+        )
+
     conn.commit()
     conn.close()
+
+
+def login_required(f):
+    @wraps(f)
+    def decorated(*args, **kwargs):
+        if "user_id" not in session:
+            flash("يرجى تسجيل الدخول أولاً", "error")
+            return redirect(url_for("login"))
+        return f(*args, **kwargs)
+    return decorated
+
+
+def get_current_user():
+    if "user_id" not in session:
+        return None
+    conn = get_db()
+    user = conn.execute("SELECT * FROM users WHERE id = ?", (session["user_id"],)).fetchone()
+    conn.close()
+    return user
+
 
 @app.route("/")
 def home():
     init_db()
-    conn = sqlite3.connect(DB_PATH)
-    conn.row_factory = sqlite3.Row
+    conn = get_db()
     products = conn.execute("SELECT * FROM products").fetchall()
     conn.close()
-    return render_template("index.html", products=products)
+    return render_template("index.html", products=products, user=get_current_user())
+
+
+@app.route("/register", methods=["GET", "POST"])
+def register():
+    init_db()
+    if request.method == "POST":
+        full_name = request.form.get("full_name", "").strip()
+        phone = request.form.get("phone", "").strip()
+        password = request.form.get("password", "")
+
+        if not full_name or not phone or len(password) < 4:
+            flash("تأكد من إدخال الاسم ورقم الهاتف وكلمة مرور (4 أحرف على الأقل)", "error")
+            return render_template("auth.html", mode="register")
+
+        conn = get_db()
+        exists = conn.execute("SELECT id FROM users WHERE phone = ?", (phone,)).fetchone()
+        if exists:
+            conn.close()
+            flash("رقم الهاتف مسجل مسبقاً، يمكنك تسجيل الدخول", "error")
+            return redirect(url_for("login"))
+
+        pw_hash = generate_password_hash(password)
+        cur = conn.execute(
+            "INSERT INTO users (full_name, phone, password_hash, wallet_balance) VALUES (?, ?, ?, 0)",
+            (full_name, phone, pw_hash),
+        )
+        conn.commit()
+        session["user_id"] = cur.lastrowid
+        conn.close()
+        flash("تم إنشاء حسابك بنجاح!", "success")
+        return redirect(url_for("account"))
+
+    return render_template("auth.html", mode="register")
+
+
+@app.route("/login", methods=["GET", "POST"])
+def login():
+    init_db()
+    if request.method == "POST":
+        phone = request.form.get("phone", "").strip()
+        password = request.form.get("password", "")
+
+        conn = get_db()
+        user = conn.execute("SELECT * FROM users WHERE phone = ?", (phone,)).fetchone()
+        conn.close()
+
+        if user and check_password_hash(user["password_hash"], password):
+            session["user_id"] = user["id"]
+            flash("مرحباً بعودتك!", "success")
+            return redirect(url_for("account"))
+
+        flash("رقم الهاتف أو كلمة المرور غير صحيحة", "error")
+
+    return render_template("auth.html", mode="login")
+
+
+@app.route("/logout")
+def logout():
+    session.clear()
+    flash("تم تسجيل الخروج بنجاح", "success")
+    return redirect(url_for("home"))
+
+
+@app.route("/account")
+@login_required
+def account():
+    init_db()
+    return render_template("account.html", user=get_current_user())
+
+
+@app.route("/wallet", methods=["GET", "POST"])
+@login_required
+def wallet():
+    init_db()
+    user = get_current_user()
+    conn = get_db()
+
+    if request.method == "POST":
+        try:
+            amount = int(request.form.get("amount", "0"))
+        except ValueError:
+            amount = 0
+        method = request.form.get("method", "بنكك / فوري").strip()
+        ref = request.form.get("ref", "").strip()
+
+        if amount < 500:
+            flash("الحد الأدنى لطلب الشحن هو 500 SDG", "error")
+        else:
+            note = f"طلب شحن عبر {method}" + (f" - مرجع: {ref}" if ref else "")
+            conn.execute(
+                "INSERT INTO wallet_transactions (user_id, tx_type, amount, note, status) VALUES (?, 'deposit', ?, ?, 'قيد المراجعة')",
+                (user["id"], amount, note),
+            )
+            conn.commit()
+            flash("تم تسجيل طلب الشحن! سيتم مراجعته وإضافة الرصيد قريباً.", "success")
+
+    transactions = conn.execute(
+        "SELECT * FROM wallet_transactions WHERE user_id = ? ORDER BY id DESC LIMIT 20",
+        (user["id"],),
+    ).fetchall()
+    conn.close()
+    return render_template("wallet.html", user=user, transactions=transactions)
+
 
 @app.route("/api/products")
 def api_products():
-    conn = sqlite3.connect(DB_PATH)
-    conn.row_factory = sqlite3.Row
+    conn = get_db()
     products = [dict(row) for row in conn.execute("SELECT * FROM products").fetchall()]
     conn.close()
     return jsonify(products)
+
 
 if __name__ == "__main__":
     init_db()
