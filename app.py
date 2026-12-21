@@ -1,12 +1,24 @@
 from flask import Flask, render_template, request, redirect, url_for, session, flash, jsonify
 from werkzeug.security import generate_password_hash, check_password_hash
+from werkzeug.utils import secure_filename
 import sqlite3
 import os
+import time
 from functools import wraps
 
 app = Flask(__name__)
 app.secret_key = os.environ.get("SECRET_KEY", "moe-store-secret-key-2026-change-me")
 DB_PATH = "moe_store.db"
+
+UPLOAD_FOLDER = os.path.join("static", "receipts")
+ALLOWED_EXTENSIONS = {"png", "jpg", "jpeg", "webp"}
+os.makedirs(UPLOAD_FOLDER, exist_ok=True)
+app.config["UPLOAD_FOLDER"] = UPLOAD_FOLDER
+app.config["MAX_CONTENT_LENGTH"] = 5 * 1024 * 1024  # حد أقصى 5 ميجابايت للصورة
+
+
+def allowed_file(filename):
+    return "." in filename and filename.rsplit(".", 1)[1].lower() in ALLOWED_EXTENSIONS
 
 
 def get_db():
@@ -42,7 +54,6 @@ def init_db():
         )
     """)
 
-    # إضافة عمود البريد الإلكتروني تلقائياً إذا كان الجدول قديماً
     cols = [row["name"] for row in c.execute("PRAGMA table_info(users)").fetchall()]
     if "email" not in cols:
         c.execute("ALTER TABLE users ADD COLUMN email TEXT")
@@ -54,11 +65,16 @@ def init_db():
             tx_type TEXT NOT NULL,
             amount INTEGER NOT NULL,
             note TEXT,
+            receipt TEXT,
             status TEXT DEFAULT 'قيد المراجعة',
             created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
             FOREIGN KEY (user_id) REFERENCES users (id)
         )
     """)
+
+    tx_cols = [row["name"] for row in c.execute("PRAGMA table_info(wallet_transactions)").fetchall()]
+    if "receipt" not in tx_cols:
+        c.execute("ALTER TABLE wallet_transactions ADD COLUMN receipt TEXT")
 
     count = c.execute("SELECT COUNT(*) FROM products").fetchone()[0]
     if count == 0:
@@ -133,7 +149,6 @@ def register():
             flash("البريد الإلكتروني مسجل مسبقاً، يمكنك تسجيل الدخول", "error")
             return redirect(url_for("login"))
 
-        # في حال ترك الهاتف فارغاً وسجل بالبريد فقط
         phone_value = phone if phone else f"email_{email}"
         email_value = email if email else None
         pw_hash = generate_password_hash(password)
@@ -204,16 +219,32 @@ def wallet():
         method = request.form.get("method", "بنكك / فوري").strip()
         ref = request.form.get("ref", "").strip()
 
+        receipt_filename = None
+        file = request.files.get("receipt")
+        if file and file.filename != "":
+            if allowed_file(file.filename):
+                safe_name = secure_filename(file.filename)
+                receipt_filename = f"u{user['id']}_{int(time.time())}_{safe_name}"
+                file.save(os.path.join(app.config["UPLOAD_FOLDER"], receipt_filename))
+            else:
+                flash("صيغة الصورة غير مدعومة (يرجى رفع JPG أو PNG أو WEBP)", "error")
+                transactions = conn.execute(
+                    "SELECT * FROM wallet_transactions WHERE user_id = ? ORDER BY id DESC LIMIT 20",
+                    (user["id"],),
+                ).fetchall()
+                conn.close()
+                return render_template("wallet.html", user=user, transactions=transactions)
+
         if amount < 500:
             flash("الحد الأدنى لطلب الشحن هو 500 SDG", "error")
         else:
             note = f"طلب شحن عبر {method}" + (f" - مرجع: {ref}" if ref else "")
             conn.execute(
-                "INSERT INTO wallet_transactions (user_id, tx_type, amount, note, status) VALUES (?, 'deposit', ?, ?, 'قيد المراجعة')",
-                (user["id"], amount, note),
+                "INSERT INTO wallet_transactions (user_id, tx_type, amount, note, receipt, status) VALUES (?, 'deposit', ?, ?, ?, 'قيد المراجعة')",
+                (user["id"], amount, note, receipt_filename),
             )
             conn.commit()
-            flash("تم تسجيل طلب الشحن! سيتم مراجعته وإضافة الرصيد قريباً.", "success")
+            flash("تم إرسال طلب الشحن وإرفاق الإشعار بنجاح! سيتم مراجعته وإضافة الرصيد قريباً.", "success")
 
     transactions = conn.execute(
         "SELECT * FROM wallet_transactions WHERE user_id = ? ORDER BY id DESC LIMIT 20",
