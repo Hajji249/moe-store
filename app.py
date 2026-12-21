@@ -8,13 +8,14 @@ from functools import wraps
 
 app = Flask(__name__)
 app.secret_key = os.environ.get("SECRET_KEY", "moe-store-secret-key-2026-change-me")
+ADMIN_PASSWORD = os.environ.get("ADMIN_PASSWORD", "admin2026")
 DB_PATH = "moe_store.db"
 
 UPLOAD_FOLDER = os.path.join("static", "receipts")
 ALLOWED_EXTENSIONS = {"png", "jpg", "jpeg", "webp"}
 os.makedirs(UPLOAD_FOLDER, exist_ok=True)
 app.config["UPLOAD_FOLDER"] = UPLOAD_FOLDER
-app.config["MAX_CONTENT_LENGTH"] = 5 * 1024 * 1024  # حد أقصى 5 ميجابايت للصورة
+app.config["MAX_CONTENT_LENGTH"] = 5 * 1024 * 1024
 
 
 def allowed_file(filename):
@@ -103,6 +104,15 @@ def login_required(f):
         if "user_id" not in session:
             flash("يرجى تسجيل الدخول أولاً", "error")
             return redirect(url_for("login"))
+        return f(*args, **kwargs)
+    return decorated
+
+
+def admin_required(f):
+    @wraps(f)
+    def decorated(*args, **kwargs):
+        if not session.get("is_admin"):
+            return redirect(url_for("admin_login"))
         return f(*args, **kwargs)
     return decorated
 
@@ -252,6 +262,91 @@ def wallet():
     ).fetchall()
     conn.close()
     return render_template("wallet.html", user=user, transactions=transactions)
+
+
+# ========================
+# لوحة تحكم الأدمن (ADMIN)
+# ========================
+@app.route("/admin/login", methods=["GET", "POST"])
+def admin_login():
+    if request.method == "POST":
+        if request.form.get("password") == ADMIN_PASSWORD:
+            session["is_admin"] = True
+            return redirect(url_for("admin_dashboard"))
+        flash("كلمة مرور الأدمن غير صحيحة", "error")
+    return render_template("admin_login.html")
+
+
+@app.route("/admin/logout")
+def admin_logout():
+    session.pop("is_admin", None)
+    return redirect(url_for("home"))
+
+
+@app.route("/admin")
+@admin_required
+def admin_dashboard():
+    init_db()
+    conn = get_db()
+    transactions = conn.execute("""
+        SELECT t.*, u.full_name, u.phone
+        FROM wallet_transactions t
+        JOIN users u ON t.user_id = u.id
+        ORDER BY t.id DESC LIMIT 50
+    """).fetchall()
+    products = conn.execute("SELECT * FROM products ORDER BY id DESC").fetchall()
+    users = conn.execute("SELECT id, full_name, phone, email, wallet_balance FROM users ORDER BY id DESC").fetchall()
+    conn.close()
+    return render_template("admin.html", transactions=transactions, products=products, users=users)
+
+
+@app.route("/admin/tx/<int:tx_id>/<action>", methods=["POST"])
+@admin_required
+def admin_tx_action(tx_id, action):
+    conn = get_db()
+    tx = conn.execute("SELECT * FROM wallet_transactions WHERE id = ?", (tx_id,)).fetchone()
+    if tx and tx["status"] == "قيد المراجعة":
+        if action == "approve":
+            conn.execute("UPDATE users SET wallet_balance = wallet_balance + ? WHERE id = ?", (tx["amount"], tx["user_id"]))
+            conn.execute("UPDATE wallet_transactions SET status = 'مقبول' WHERE id = ?", (tx_id,))
+            flash(f"تم قبول الطلب وإضافة {tx['amount']:,} SDG لمحفظة العميل", "success")
+        elif action == "reject":
+            conn.execute("UPDATE wallet_transactions SET status = 'مرفوض' WHERE id = ?", (tx_id,))
+            flash("تم رفض طلب الشحن", "error")
+        conn.commit()
+    conn.close()
+    return redirect(url_for("admin_dashboard"))
+
+
+@app.route("/admin/product/add", methods=["POST"])
+@admin_required
+def admin_add_product():
+    name = request.form.get("name", "").strip()
+    category = request.form.get("category", "شحن الألعاب").strip()
+    price = request.form.get("price", "").strip()
+    badge = request.form.get("badge", "").strip()
+    icon = request.form.get("icon", "🎮").strip() or "🎮"
+    if name and price:
+        conn = get_db()
+        conn.execute(
+            "INSERT INTO products (name, category, price, badge, icon) VALUES (?, ?, ?, ?, ?)",
+            (name, category, price, badge, icon),
+        )
+        conn.commit()
+        conn.close()
+        flash("تمت إضافة المنتج بنجاح", "success")
+    return redirect(url_for("admin_dashboard"))
+
+
+@app.route("/admin/product/delete/<int:pid>", methods=["POST"])
+@admin_required
+def admin_delete_product(pid):
+    conn = get_db()
+    conn.execute("DELETE FROM products WHERE id = ?", (pid,))
+    conn.commit()
+    conn.close()
+    flash("تم حذف المنتج", "success")
+    return redirect(url_for("admin_dashboard"))
 
 
 @app.route("/api/products")
