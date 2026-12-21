@@ -1,1 +1,139 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>محفظتي | Moe Store</title>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-dark: #090814;
+            --card-bg: #131126;
+            --card-border: #241f46;
+            --primary: #7c3aed;
+            --secondary: #2563eb;
+            --text-main: #f8fafc;
+            --text-muted: #94a3b8;
+        }
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Cairo', sans-serif; }
+        body {
+            background: var(--bg-dark); color: var(--text-main);
+            max-width: 480px; margin: 0 auto; min-height: 100vh; padding-bottom: 90px;
+        }
+        header {
+            padding: 14px 16px; text-align: center;
+            border-bottom: 1px solid var(--card-border);
+            font-weight: 800; font-size: 16px;
+        }
+        .balance-card {
+            margin: 16px; padding: 22px 18px; border-radius: 18px;
+            background: linear-gradient(135deg, #4c1d95 0%, #1d4ed8 100%);
+            box-shadow: 0 8px 24px rgba(124, 58, 237, 0.28);
+            text-align: center;
+        }
+        .balance-card span { font-size: 12px; color: #e2e8f0; }
+        .balance-card h2 { font-size: 30px; font-weight: 800; margin-top: 6px; }
+        .box {
+            margin: 0 16px 16px; padding: 16px;
+            background: var(--card-bg); border: 1px solid var(--card-border); border-radius: 16px;
+        }
+        .box h3 { font-size: 14px; margin-bottom: 12px; }
+        .alert {
+            margin: 0 16px 12px; padding: 10px 12px; border-radius: 10px; font-size: 12px;
+            background: rgba(239,68,68,0.15); border: 1px solid #ef4444; color: #fca5a5;
+        }
+        .alert.success { background: rgba(34,197,94,0.15); border-color: #22c55e; color: #86efac; }
+        label { display: block; font-size: 11.5px; color: var(--text-muted); margin-bottom: 5px; }
+        input, select {
+            width: 100%; padding: 10px 12px; margin-bottom: 12px;
+            border-radius: 10px; border: 1px solid var(--card-border);
+            background: #0d0b1a; color: #fff; font-size: 13px;
+        }
+        .btn {
+            width: 100%; padding: 11px; border: none; border-radius: 12px;
+            background: linear-gradient(90deg, var(--primary), var(--secondary));
+            color: #fff; font-size: 13px; font-weight: 700; cursor: pointer;
+        }
+        .tx-item {
+            display: flex; justify-content: space-between; align-items: center;
+            padding: 10px 0; border-bottom: 1px solid rgba(255,255,255,0.06); font-size: 12px;
+        }
+        .tx-item:last-child { border-bottom: none; }
+        .status { font-size: 10px; padding: 2px 8px; border-radius: 99px; background: rgba(234,179,8,0.18); color: #fde047; }
+        .bottom-nav {
+            position: fixed; bottom: 0; left: 50%; transform: translateX(-50%);
+            width: 100%; max-width: 480px;
+            background: rgba(19, 17, 38, 0.96); border-top: 1px solid var(--card-border);
+            display: grid; grid-template-columns: repeat(5, 1fr); padding: 8px 4px 10px;
+        }
+        .nav-item {
+            display: flex; flex-direction: column; align-items: center;
+            text-decoration: none; color: var(--text-muted); font-size: 10px; gap: 3px;
+        }
+        .nav-item.active { color: #a855f7; font-weight: 700; }
+        .nav-item .nav-icon { font-size: 18px; }
+    </style>
+</head>
+<body>
+    <header>محفظتي الرقمية</header>
 
+    <div class="balance-card">
+        <span>الرصيد المتاح</span>
+        <h2>{{ "{:,}".format(user.wallet_balance) }} SDG</h2>
+    </div>
+
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% if messages %}
+        {% for category, msg in messages %}
+          <div class="alert {{ 'success' if category == 'success' else '' }}">{{ msg }}</div>
+        {% endfor %}
+      {% endif %}
+    {% endwith %}
+
+    <div class="box">
+        <h3>طلب شحن رصيد</h3>
+        <form method="POST">
+            <label>المبلغ (SDG)</label>
+            <input type="number" name="amount" min="500" placeholder="مثال: 10000" required>
+
+            <label>طريقة الدفع</label>
+            <select name="method">
+                <option value="بنكك (Bankak)">بنكك (Bankak)</option>
+                <option value="فوري (Fawry)">فوري (Fawry)</option>
+                <option value="أوكاش (O-Cash)">أوكاش (O-Cash)</option>
+                <option value="USDT (Binance / Bybit)">USDT</option>
+            </select>
+
+            <label>رقم العملية المرجعي (اختياري)</label>
+            <input type="text" name="ref" placeholder="أدخل رقم الإشعار بعد التحويل">
+
+            <button type="submit" class="btn">إرسال طلب الشحن</button>
+        </form>
+    </div>
+
+    <div class="box">
+        <h3>سجل الحركات</h3>
+        {% if transactions %}
+            {% for tx in transactions %}
+            <div class="tx-item">
+                <div>
+                    <div style="font-weight:700;">+{{ "{:,}".format(tx.amount) }} SDG</div>
+                    <div style="font-size:10px; color:#94a3b8;">{{ tx.note }}</div>
+                </div>
+                <span class="status">{{ tx.status }}</span>
+            </div>
+            {% endfor %}
+        {% else %}
+            <p style="font-size:12px; color:#94a3b8; text-align:center;">لا توجد حركات بعد</p>
+        {% endif %}
+    </div>
+
+    <nav class="bottom-nav">
+        <a href="{{ url_for('home') }}" class="nav-item"><span class="nav-icon">🏠</span><span>الرئيسية</span></a>
+        <a href="{{ url_for('home') }}#products" class="nav-item"><span class="nav-icon">▦</span><span>المتجر</span></a>
+        <a href="{{ url_for('wallet') }}" class="nav-item"><span class="nav-icon">📋</span><span>طلباتي</span></a>
+        <a href="{{ url_for('wallet') }}" class="nav-item active"><span class="nav-icon">👛</span><span>محفظتي</span></a>
+        <a href="{{ url_for('account') }}" class="nav-item"><span class="nav-icon">👤</span><span>حسابي</span></a>
+    </nav>
+</body>
+</html>
