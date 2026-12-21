@@ -33,17 +33,40 @@ def init_db():
     conn = get_db()
     c = conn.cursor()
 
+    # 1. الأقسام الرئيسية
     c.execute("""
-        CREATE TABLE IF NOT EXISTS products (
+        CREATE TABLE IF NOT EXISTS categories (
             id INTEGER PRIMARY KEY AUTOINCREMENT,
             name TEXT NOT NULL,
-            category TEXT NOT NULL,
-            price TEXT NOT NULL,
-            badge TEXT,
-            icon TEXT
+            icon TEXT DEFAULT '📁'
         )
     """)
 
+    # 2. الألعاب / الخدمات داخل كل قسم
+    c.execute("""
+        CREATE TABLE IF NOT EXISTS services (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            category_id INTEGER NOT NULL,
+            name TEXT NOT NULL,
+            icon TEXT DEFAULT '🎮',
+            badge TEXT,
+            FOREIGN KEY (category_id) REFERENCES categories (id)
+        )
+    """)
+
+    # 3. الباقات / عروض الشحن داخل كل لعبة أو خدمة
+    c.execute("""
+        CREATE TABLE IF NOT EXISTS packages (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            service_id INTEGER NOT NULL,
+            name TEXT NOT NULL,
+            price TEXT NOT NULL,
+            badge TEXT,
+            FOREIGN KEY (service_id) REFERENCES services (id)
+        )
+    """)
+
+    # جداول المستخدمين والمحفظة
     c.execute("""
         CREATE TABLE IF NOT EXISTS users (
             id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -78,21 +101,53 @@ def init_db():
     if "receipt" not in tx_cols:
         c.execute("ALTER TABLE wallet_transactions ADD COLUMN receipt TEXT")
 
-    count = c.execute("SELECT COUNT(*) FROM products").fetchone()[0]
-    if count == 0:
-        sample_products = [
-            ("شحن شدات ببجي - 60 UC", "شحن الألعاب", "1,200 SDG", "فوري", "🎮"),
-            ("شحن شدات ببجي - 325 UC", "شحن الألعاب", "6,000 SDG", "الأكثر طلباً", "🔥"),
-            ("جواهر فري فاير - 100 جوهرة", "شحن الألعاب", "1,100 SDG", "فوري", "💎"),
-            ("عملات تيك توك - 70 عملة", "شحن الألعاب", "1,500 SDG", "فوري", "🎵"),
-            ("اشتراك ChatGPT Plus (شهر)", "اشتراكات رقمية", "25,000 SDG", "ضمان كامل", "🤖"),
-            ("اشتراك Gemini Pro / AI Plus", "اشتراكات رقمية", "22,000 SDG", "جديد", "✨"),
-            ("بطاقة جوجل بلاي 10$", "البطاقات الرقمية", "24,000 SDG", "فوري", "🎁"),
-            ("خدمات زيادة متابعين SMM", "خدمات إلكترونية", "تبدأ من 500 SDG", "سريع", "🚀"),
+    # إضافة بيانات تجريبية منظمة إذا كانت الجداول فارغة
+    if c.execute("SELECT COUNT(*) FROM categories").fetchone()[0] == 0:
+        c.execute("INSERT INTO categories (name, icon) VALUES ('شحن الألعاب', '🎮')")
+        cat_games = c.lastrowid
+        c.execute("INSERT INTO categories (name, icon) VALUES ('الاشتراكات الرقمية', '🤖')")
+        cat_subs = c.lastrowid
+        c.execute("INSERT INTO categories (name, icon) VALUES ('البطاقات الرقمية', '💳')")
+        cat_cards = c.lastrowid
+
+        # خدمات الألعاب
+        c.execute("INSERT INTO services (category_id, name, icon, badge) VALUES (?, 'ببجي موبايل', '🔥', 'الأكثر طلباً')", (cat_games,))
+        srv_pubg = c.lastrowid
+        c.execute("INSERT INTO services (category_id, name, icon, badge) VALUES (?, 'فري فاير', '💎', 'شحن فوري')", (cat_games,))
+        srv_ff = c.lastrowid
+        c.execute("INSERT INTO services (category_id, name, icon, badge) VALUES (?, 'تيك توك كوينز', '🎵', 'فوري')", (cat_games,))
+        srv_tt = c.lastrowid
+
+        # خدمات الاشتراكات
+        c.execute("INSERT INTO services (category_id, name, icon, badge) VALUES (?, 'ChatGPT Plus', '🤖', 'ضمان كامل')", (cat_subs,))
+        srv_gpt = c.lastrowid
+        c.execute("INSERT INTO services (category_id, name, icon, badge) VALUES (?, 'Gemini Pro / AI Plus', '✨', 'جديد')", (cat_subs,))
+        srv_gem = c.lastrowid
+
+        # خدمات البطاقات
+        c.execute("INSERT INTO services (category_id, name, icon, badge) VALUES (?, 'بطاقات جوجل بلاي', '🎁', 'فوري')", (cat_cards,))
+        srv_gp = c.lastrowid
+
+        # باقات الشحن
+        sample_packages = [
+            (srv_pubg, "60 شدة (UC)", "1,200 SDG", "فوري"),
+            (srv_pubg, "325 شدة (UC)", "6,000 SDG", "الأكثر طلباً"),
+            (srv_pubg, "660 شدة (UC)", "12,000 SDG", "عرض مميز"),
+            (srv_pubg, "1,800 شدة (UC)", "31,000 SDG", "توفير"),
+            (srv_ff, "100 جوهرة", "1,100 SDG", "فوري"),
+            (srv_ff, "310 جوهرة", "3,200 SDG", "فوري"),
+            (srv_ff, "520 جوهرة", "5,400 SDG", "الأكثر طلباً"),
+            (srv_tt, "70 عملة", "1,500 SDG", "فوري"),
+            (srv_tt, "350 عملة", "7,200 SDG", "فوري"),
+            (srv_gpt, "اشتراك شهر واحد (حساب مشترك)", "15,000 SDG", "ضمان"),
+            (srv_gpt, "اشتراك شهر واحد (حساب خاص)", "25,000 SDG", "الأكثر طلباً"),
+            (srv_gem, "اشتراك شهر واحد", "22,000 SDG", "جديد"),
+            (srv_gp, "بطاقة 5$", "12,000 SDG", "فوري"),
+            (srv_gp, "بطاقة 10$", "24,000 SDG", "فوري"),
         ]
         c.executemany(
-            "INSERT INTO products (name, category, price, badge, icon) VALUES (?, ?, ?, ?, ?)",
-            sample_products,
+            "INSERT INTO packages (service_id, name, price, badge) VALUES (?, ?, ?, ?)",
+            sample_packages,
         )
 
     conn.commit()
@@ -127,15 +182,58 @@ def get_current_user():
     return user
 
 
+# ========================
+# صفحات المتجر للعملاء
+# ========================
 @app.route("/")
 def home():
     init_db()
     conn = get_db()
-    products = conn.execute("SELECT * FROM products").fetchall()
+    categories = conn.execute("SELECT * FROM categories").fetchall()
+    services = conn.execute("""
+        SELECT s.*, c.name AS category_name
+        FROM services s
+        JOIN categories c ON s.category_id = c.id
+        ORDER BY s.id ASC
+    """).fetchall()
     conn.close()
-    return render_template("index.html", products=products, user=get_current_user())
+    return render_template("index.html", categories=categories, services=services, user=get_current_user())
 
 
+@app.route("/category/<int:cat_id>")
+def category_view(cat_id):
+    init_db()
+    conn = get_db()
+    category = conn.execute("SELECT * FROM categories WHERE id = ?", (cat_id,)).fetchone()
+    if not category:
+        conn.close()
+        return redirect(url_for("home"))
+    services = conn.execute("SELECT * FROM services WHERE category_id = ?", (cat_id,)).fetchall()
+    conn.close()
+    return render_template("category.html", category=category, services=services, user=get_current_user())
+
+
+@app.route("/service/<int:srv_id>")
+def service_view(srv_id):
+    init_db()
+    conn = get_db()
+    service = conn.execute("""
+        SELECT s.*, c.name AS category_name
+        FROM services s
+        JOIN categories c ON s.category_id = c.id
+        WHERE s.id = ?
+    """, (srv_id,)).fetchone()
+    if not service:
+        conn.close()
+        return redirect(url_for("home"))
+    packages = conn.execute("SELECT * FROM packages WHERE service_id = ?", (srv_id,)).fetchall()
+    conn.close()
+    return render_template("service.html", service=service, packages=packages, user=get_current_user())
+
+
+# ========================
+# الحسابات والمحفظة
+# ========================
 @app.route("/register", methods=["GET", "POST"])
 def register():
     init_db()
@@ -297,10 +395,22 @@ def admin_dashboard():
         JOIN users u ON t.user_id = u.id
         ORDER BY t.id DESC LIMIT 50
     """).fetchall()
-    products = conn.execute("SELECT * FROM products ORDER BY id DESC").fetchall()
+    categories = conn.execute("SELECT * FROM categories ORDER BY id DESC").fetchall()
+    services = conn.execute("""
+        SELECT s.*, c.name AS category_name
+        FROM services s
+        JOIN categories c ON s.category_id = c.id
+        ORDER BY s.id DESC
+    """).fetchall()
+    packages = conn.execute("""
+        SELECT p.*, s.name AS service_name
+        FROM packages p
+        JOIN services s ON p.service_id = s.id
+        ORDER BY p.id DESC
+    """).fetchall()
     users = conn.execute("SELECT id, full_name, phone, email, wallet_balance FROM users ORDER BY id DESC").fetchall()
     conn.close()
-    return render_template("admin.html", transactions=transactions, products=products, users=users)
+    return render_template("admin.html", transactions=transactions, categories=categories, services=services, packages=packages, users=users)
 
 
 @app.route("/admin/tx/<int:tx_id>/<action>", methods=["POST"])
@@ -321,43 +431,88 @@ def admin_tx_action(tx_id, action):
     return redirect(url_for("admin_dashboard"))
 
 
-@app.route("/admin/product/add", methods=["POST"])
+@app.route("/admin/category/add", methods=["POST"])
 @admin_required
-def admin_add_product():
+def admin_add_category():
     name = request.form.get("name", "").strip()
-    category = request.form.get("category", "شحن الألعاب").strip()
-    price = request.form.get("price", "").strip()
-    badge = request.form.get("badge", "").strip()
-    icon = request.form.get("icon", "🎮").strip() or "🎮"
-    if name and price:
+    icon = request.form.get("icon", "📁").strip() or "📁"
+    if name:
         conn = get_db()
-        conn.execute(
-            "INSERT INTO products (name, category, price, badge, icon) VALUES (?, ?, ?, ?, ?)",
-            (name, category, price, badge, icon),
-        )
+        conn.execute("INSERT INTO categories (name, icon) VALUES (?, ?)", (name, icon))
         conn.commit()
         conn.close()
-        flash("تمت إضافة المنتج بنجاح", "success")
+        flash("تمت إضافة القسم الرئيسي بنجاح", "success")
     return redirect(url_for("admin_dashboard"))
 
 
-@app.route("/admin/product/delete/<int:pid>", methods=["POST"])
+@app.route("/admin/category/delete/<int:cid>", methods=["POST"])
 @admin_required
-def admin_delete_product(pid):
+def admin_delete_category(cid):
     conn = get_db()
-    conn.execute("DELETE FROM products WHERE id = ?", (pid,))
+    srv_ids = [r["id"] for r in conn.execute("SELECT id FROM services WHERE category_id = ?", (cid,)).fetchall()]
+    for sid in srv_ids:
+        conn.execute("DELETE FROM packages WHERE service_id = ?", (sid,))
+    conn.execute("DELETE FROM services WHERE category_id = ?", (cid,))
+    conn.execute("DELETE FROM categories WHERE id = ?", (cid,))
     conn.commit()
     conn.close()
-    flash("تم حذف المنتج", "success")
+    flash("تم حذف القسم وجميع محتوياته", "success")
     return redirect(url_for("admin_dashboard"))
 
 
-@app.route("/api/products")
-def api_products():
+@app.route("/admin/service/add", methods=["POST"])
+@admin_required
+def admin_add_service():
+    category_id = request.form.get("category_id")
+    name = request.form.get("name", "").strip()
+    icon = request.form.get("icon", "🎮").strip() or "🎮"
+    badge = request.form.get("badge", "").strip()
+    if category_id and name:
+        conn = get_db()
+        conn.execute("INSERT INTO services (category_id, name, icon, badge) VALUES (?, ?, ?, ?)", (category_id, name, icon, badge))
+        conn.commit()
+        conn.close()
+        flash("تمت إضافة اللعبة/الخدمة بنجاح", "success")
+    return redirect(url_for("admin_dashboard"))
+
+
+@app.route("/admin/service/delete/<int:sid>", methods=["POST"])
+@admin_required
+def admin_delete_service(sid):
     conn = get_db()
-    products = [dict(row) for row in conn.execute("SELECT * FROM products").fetchall()]
+    conn.execute("DELETE FROM packages WHERE service_id = ?", (sid,))
+    conn.execute("DELETE FROM services WHERE id = ?", (sid,))
+    conn.commit()
     conn.close()
-    return jsonify(products)
+    flash("تم حذف اللعبة/الخدمة وباقاتها", "success")
+    return redirect(url_for("admin_dashboard"))
+
+
+@app.route("/admin/package/add", methods=["POST"])
+@admin_required
+def admin_add_package():
+    service_id = request.form.get("service_id")
+    name = request.form.get("name", "").strip()
+    price = request.form.get("price", "").strip()
+    badge = request.form.get("badge", "").strip()
+    if service_id and name and price:
+        conn = get_db()
+        conn.execute("INSERT INTO packages (service_id, name, price, badge) VALUES (?, ?, ?, ?)", (service_id, name, price, badge))
+        conn.commit()
+        conn.close()
+        flash("تمت إضافة الباقة بنجاح", "success")
+    return redirect(url_for("admin_dashboard"))
+
+
+@app.route("/admin/package/delete/<int:pid>", methods=["POST"])
+@admin_required
+def admin_delete_package(pid):
+    conn = get_db()
+    conn.execute("DELETE FROM packages WHERE id = ?", (pid,))
+    conn.commit()
+    conn.close()
+    flash("تم حذف الباقة", "success")
+    return redirect(url_for("admin_dashboard"))
 
 
 if __name__ == "__main__":
