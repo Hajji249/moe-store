@@ -35,11 +35,17 @@ def init_db():
             id INTEGER PRIMARY KEY AUTOINCREMENT,
             full_name TEXT NOT NULL,
             phone TEXT UNIQUE NOT NULL,
+            email TEXT UNIQUE,
             password_hash TEXT NOT NULL,
             wallet_balance INTEGER DEFAULT 0,
             created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
         )
     """)
+
+    # إضافة عمود البريد الإلكتروني تلقائياً إذا كان الجدول قديماً
+    cols = [row["name"] for row in c.execute("PRAGMA table_info(users)").fetchall()]
+    if "email" not in cols:
+        c.execute("ALTER TABLE users ADD COLUMN email TEXT")
 
     c.execute("""
         CREATE TABLE IF NOT EXISTS wallet_transactions (
@@ -109,23 +115,32 @@ def register():
     if request.method == "POST":
         full_name = request.form.get("full_name", "").strip()
         phone = request.form.get("phone", "").strip()
+        email = request.form.get("email", "").strip().lower()
         password = request.form.get("password", "")
 
-        if not full_name or not phone or len(password) < 4:
-            flash("تأكد من إدخال الاسم ورقم الهاتف وكلمة مرور (4 أحرف على الأقل)", "error")
+        if not full_name or (not phone and not email) or len(password) < 4:
+            flash("تأكد من إدخال الاسم ورقم الهاتف أو البريد الإلكتروني وكلمة مرور (4 أحرف على الأقل)", "error")
             return render_template("auth.html", mode="register")
 
         conn = get_db()
-        exists = conn.execute("SELECT id FROM users WHERE phone = ?", (phone,)).fetchone()
-        if exists:
+        if phone and conn.execute("SELECT id FROM users WHERE phone = ?", (phone,)).fetchone():
             conn.close()
             flash("رقم الهاتف مسجل مسبقاً، يمكنك تسجيل الدخول", "error")
             return redirect(url_for("login"))
 
+        if email and conn.execute("SELECT id FROM users WHERE lower(email) = ?", (email,)).fetchone():
+            conn.close()
+            flash("البريد الإلكتروني مسجل مسبقاً، يمكنك تسجيل الدخول", "error")
+            return redirect(url_for("login"))
+
+        # في حال ترك الهاتف فارغاً وسجل بالبريد فقط
+        phone_value = phone if phone else f"email_{email}"
+        email_value = email if email else None
         pw_hash = generate_password_hash(password)
+
         cur = conn.execute(
-            "INSERT INTO users (full_name, phone, password_hash, wallet_balance) VALUES (?, ?, ?, 0)",
-            (full_name, phone, pw_hash),
+            "INSERT INTO users (full_name, phone, email, password_hash, wallet_balance) VALUES (?, ?, ?, ?, 0)",
+            (full_name, phone_value, email_value, pw_hash),
         )
         conn.commit()
         session["user_id"] = cur.lastrowid
@@ -140,11 +155,14 @@ def register():
 def login():
     init_db()
     if request.method == "POST":
-        phone = request.form.get("phone", "").strip()
+        identifier = request.form.get("identifier", "").strip()
         password = request.form.get("password", "")
 
         conn = get_db()
-        user = conn.execute("SELECT * FROM users WHERE phone = ?", (phone,)).fetchone()
+        user = conn.execute(
+            "SELECT * FROM users WHERE phone = ? OR lower(email) = ?",
+            (identifier, identifier.lower()),
+        ).fetchone()
         conn.close()
 
         if user and check_password_hash(user["password_hash"], password):
@@ -152,7 +170,7 @@ def login():
             flash("مرحباً بعودتك!", "success")
             return redirect(url_for("account"))
 
-        flash("رقم الهاتف أو كلمة المرور غير صحيحة", "error")
+        flash("البريد الإلكتروني/رقم الهاتف أو كلمة المرور غير صحيحة", "error")
 
     return render_template("auth.html", mode="login")
 
