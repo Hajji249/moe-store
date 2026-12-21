@@ -38,6 +38,30 @@
             padding: 20px 18px;
         }
         .card h2 { font-size: 18px; margin-bottom: 16px; text-align: center; }
+        .tabs {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 8px;
+            margin-bottom: 16px;
+            background: #0d0b1a;
+            padding: 5px;
+            border-radius: 12px;
+            border: 1px solid var(--card-border);
+        }
+        .tab-btn {
+            background: transparent;
+            border: none;
+            color: var(--text-muted);
+            padding: 8px;
+            border-radius: 9px;
+            font-size: 12.5px;
+            font-weight: 700;
+            cursor: pointer;
+        }
+        .tab-btn.active {
+            background: linear-gradient(90deg, var(--primary), var(--secondary));
+            color: #fff;
+        }
         .alert {
             padding: 10px 12px; border-radius: 10px; font-size: 12px; margin-bottom: 14px;
             background: rgba(239, 68, 68, 0.15); border: 1px solid #ef4444; color: #fca5a5;
@@ -51,6 +75,7 @@
             border-radius: 12px; border: 1px solid var(--card-border);
             background: #0d0b1a; color: #fff; font-size: 14px; outline: none;
         }
+        input.ltr { direction: ltr; text-align: right; }
         input:focus { border-color: var(--primary); }
         .btn {
             width: 100%; padding: 12px; border: none; border-radius: 12px;
@@ -84,22 +109,38 @@
           {% endif %}
         {% endwith %}
 
-        <form method="POST">
-            {% if mode == 'register' %}
-            <label>الاسم الكامل</label>
-            <input type="text" name="full_name" placeholder="مثال: محمد الحاج" required>
-            {% endif %}
+        {% if mode == 'login' %}
+        <div class="tabs">
+            <button type="button" class="tab-btn active" onclick="setLoginMode('phone', this)">رقم الهاتف</button>
+            <button type="button" class="tab-btn" onclick="setLoginMode('email', this)">البريد الإلكتروني</button>
+        </div>
 
-            <label>رقم الهاتف (واتساب)</label>
-            <input type="tel" name="phone" placeholder="09xxxxxxxx أو 01xxxxxxxx" required>
+        <form method="POST">
+            <label id="id-label">رقم الهاتف (واتساب)</label>
+            <input id="id-input" class="ltr" type="tel" name="identifier" placeholder="09xxxxxxxx" required>
 
             <label>كلمة المرور</label>
             <input type="password" name="password" placeholder="••••••••" required>
 
-            <button type="submit" class="btn">
-                {{ 'إنشاء الحساب' if mode == 'register' else 'دخول' }}
-            </button>
+            <button type="submit" class="btn">دخول</button>
         </form>
+        {% else %}
+        <form method="POST">
+            <label>الاسم الكامل</label>
+            <input type="text" name="full_name" placeholder="مثال: محمد الحاج" required>
+
+            <label>رقم الهاتف (واتساب)</label>
+            <input class="ltr" type="tel" name="phone" placeholder="09xxxxxxxx" required>
+
+            <label>البريد الإلكتروني (اختياري للدخول بالبريد)</label>
+            <input class="ltr" type="email" name="email" placeholder="example@gmail.com">
+
+            <label>كلمة المرور</label>
+            <input type="password" name="password" placeholder="••••••••" required>
+
+            <button type="submit" class="btn">إنشاء الحساب</button>
+        </form>
+        {% endif %}
 
         {% if mode == 'register' %}
         <a href="{{ url_for('login') }}" class="switch-link">لديك حساب بالفعل؟ تسجيل الدخول</a>
@@ -109,6 +150,25 @@
     </div>
 
     <a href="{{ url_for('home') }}" class="back-home">← العودة إلى الرئيسية</a>
+
+    <script>
+        function setLoginMode(type, btn) {
+            document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+            btn.classList.add('active');
+            const label = document.getElementById('id-label');
+            const input = document.getElementById('id-input');
+            if (type === 'email') {
+                label.textContent = 'البريد الإلكتروني';
+                input.type = 'email';
+                input.placeholder = 'example@gmail.com';
+            } else {
+                label.textContent = 'رقم الهاتف (واتساب)';
+                input.type = 'tel';
+                input.placeholder = '09xxxxxxxx';
+            }
+            input.value = '';
+            input.focus();
+        }
+    </script>
 </body>
 </html>
-
