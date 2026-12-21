@@ -8,6 +8,7 @@ from functools import wraps
 
 app = Flask(__name__)
 app.secret_key = os.environ.get("SECRET_KEY", "moe-store-secret-key-2026-change-me")
+ADMIN_USERNAME = os.environ.get("ADMIN_USERNAME", "admin")
 ADMIN_PASSWORD = os.environ.get("ADMIN_PASSWORD", "admin2026")
 DB_PATH = "moe_store.db"
 
@@ -270,10 +271,12 @@ def wallet():
 @app.route("/admin/login", methods=["GET", "POST"])
 def admin_login():
     if request.method == "POST":
-        if request.form.get("password") == ADMIN_PASSWORD:
+        username = request.form.get("username", "").strip()
+        password = request.form.get("password", "")
+        if username == ADMIN_USERNAME and password == ADMIN_PASSWORD:
             session["is_admin"] = True
             return redirect(url_for("admin_dashboard"))
-        flash("كلمة مرور الأدمن غير صحيحة", "error")
+        flash("اسم المستخدم أو كلمة المرور غير صحيحة", "error")
     return render_template("admin_login.html")
 
 
