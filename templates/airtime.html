@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>شحن رصيد كل الشبكات | Moe Store</title>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-dark: #090814;
+            --card-bg: #131126;
+            --card-border: #241f46;
+            --primary: #7c3aed;
+            --secondary: #2563eb;
+            --text-main: #f8fafc;
+            --text-muted: #94a3b8;
+        }
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Cairo', sans-serif; }
+        body {
+            background: var(--bg-dark);
+            color: var(--text-main);
+            max-width: 480px;
+            margin: 0 auto;
+            min-height: 100vh;
+            padding-bottom: 92px;
+        }
+        header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 12px 16px;
+            background: rgba(19, 17, 38, 0.92);
+            border-bottom: 1px solid var(--card-border);
+            position: sticky;
+            top: 0;
+            z-index: 20;
+            backdrop-filter: blur(8px);
+        }
+        .back-btn {
+            width: 38px; height: 38px; border-radius: 12px;
+            background: #1b1736; border: 1px solid var(--card-border);
+            display: flex; align-items: center; justify-content: center;
+            text-decoration: none; font-size: 18px; color: var(--text-main);
+        }
+        header h1 { font-size: 16px; font-weight: 800; color: #c4b5fd; }
+        .spacer { width: 38px; }
+
+        .alert {
+            margin: 12px 16px 0; padding: 10px 12px; border-radius: 10px;
+            font-size: 12px; background: rgba(34,197,94,0.15);
+            border: 1px solid #22c55e; color: #86efac;
+        }
+        .alert.error { background: rgba(239,68,68,0.15); border-color: #ef4444; color: #fca5a5; }
+
+        .hero-box {
+            margin: 14px 16px;
+            padding: 16px;
+            background: var(--card-bg);
+            border: 1px solid var(--card-border);
+            border-radius: 16px;
+            text-align: center;
+        }
+        .hero-box .pill {
+            display: inline-block;
+            font-size: 11px; font-weight: 700;
+            padding: 3px 12px; border-radius: 99px;
+            background: rgba(124,58,237,0.18); color: #c4b5fd;
+            border: 1px solid #312661; margin-bottom: 8px;
+        }
+        .hero-box p { font-size: 12.5px; color: var(--text-muted); line-height: 1.6; }
+
+        .form-card {
+            margin: 0 16px 16px;
+            padding: 18px 16px;
+            background: var(--card-bg);
+            border: 1px solid var(--card-border);
+            border-radius: 18px;
+        }
+        .step-label {
+            display: block; font-size: 13px; font-weight: 800;
+            margin-bottom: 10px; color: #f8fafc;
+        }
+        .net-grid {
+            display: grid; grid-template-columns: repeat(3, 1fr);
+            gap: 8px; margin-bottom: 18px;
+        }
+        .net-option { position: relative; }
+        .net-option input { position: absolute; opacity: 0; pointer-events: none; }
+        .net-option label {
+            display: block; text-align: center; padding: 12px 6px;
+            border-radius: 12px; background: #0d0b1a;
+            border: 1px solid var(--card-border);
+            font-size: 13px; font-weight: 800; color: var(--text-muted);
+            cursor: pointer; transition: all 0.15s ease;
+        }
+        .net-option input:checked + label {
+            background: linear-gradient(135deg, rgba(124,58,237,0.28), rgba(37,99,235,0.22));
+            border-color: #a855f7; color: #fff;
+            box-shadow: 0 0 14px rgba(124,58,237,0.28);
+        }
+
+        .text-input {
+            width: 100%; padding: 12px 14px; border-radius: 12px;
+            background: #0d0b1a; border: 1px solid var(--card-border);
+            color: #fff; font-size: 14px; outline: none; margin-bottom: 18px;
+        }
+        .text-input:focus { border-color: #7c3aed; }
+        .hint { font-size: 11px; color: var(--text-muted); margin: -12px 0 14px; }
+
+        .quick-amounts {
+            display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 18px;
+        }
+        .q-btn {
+            flex: 1 0 30%; padding: 7px 6px; border-radius: 10px;
+            background: #0d0b1a; border: 1px solid var(--card-border);
+            color: #c4b5fd; font-size: 11.5px; font-weight: 700; cursor: pointer;
+        }
+        .q-btn:active { background: #1e193b; border-color: #7c3aed; }
+
+        .wallet-bar {
+            display: flex; justify-content: space-between; align-items: center;
+            padding: 10px 12px; border-radius: 12px;
+            background: rgba(124,58,237,0.1); border: 1px solid #312661;
+            font-size: 12px; margin-bottom: 14px;
+        }
+        .wallet-bar b { color: #c4b5fd; }
+        .submit-btn {
+            width: 100%; padding: 13px; border: none; border-radius: 14px;
+            background: linear-gradient(90deg, var(--primary), var(--secondary));
+            color: #fff; font-size: 14px; font-weight: 800; cursor: pointer;
+            box-shadow: 0 6px 20px rgba(124,58,237,0.3);
+        }
+        .ltr { direction: ltr; unicode-bidi: isolate; display: inline-block; }
+
+        .bottom-nav {
+            position: fixed; bottom: 0; left: 50%; transform: translateX(-50%);
+            width: 100%; max-width: 480px;
+            background: rgba(19, 17, 38, 0.96);
+            border-top: 1px solid var(--card-border);
+            display: grid; grid-template-columns: repeat(5, 1fr);
+            padding: 8px 4px 10px;
+            z-index: 30;
+        }
+        .nav-item {
+            display: flex; flex-direction: column; align-items: center;
+            text-decoration: none; color: var(--text-muted);
+            font-size: 10px; gap: 3px;
+        }
+        .nav-item.active { color: #a855f7; font-weight: 700; }
+        .nav-item .nav-icon { font-size: 18px; }
+    </style>
+</head>
+<body>
+    <header>
+        <a href="{{ url_for('home') }}" class="back-btn" title="رجوع">→</a>
+        <h1>رصيد كل الشبكات</h1>
+        <div class="spacer"></div>
+    </header>
+
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% if messages %}
+        {% for cat, msg in messages %}
+          <div class="alert {{ 'error' if cat == 'error' else '' }}">{{ msg }}</div>
+        {% endfor %}
+      {% endif %}
+    {% endwith %}
+
+    <div class="hero-box">
+        <span class="pill">زين • سوداني • MTN</span>
+        <p>اشحن رصيدك لأي شبكة في السودان بالمبلغ الذي تحتاجه فورياً عبر محفظتك في Moe Store.</p>
+    </div>
+
+    <form class="form-card" method="POST" action="{{ url_for('airtime') }}">
+        <span class="step-label">1. اختر الشبكة</span>
+        <div class="net-grid">
+            <div class="net-option">
+                <input type="radio" id="net-zain" name="network" value="زين" checked>
+                <label for="net-zain">زين</label>
+            </div>
+            <div class="net-option">
+                <input type="radio" id="net-sudani" name="network" value="سوداني">
+                <label for="net-sudani">سوداني</label>
+            </div>
+            <div class="net-option">
+                <input type="radio" id="net-mtn" name="network" value="MTN">
+                <label for="net-mtn">MTN</label>
+            </div>
+        </div>
+
+        <label class="step-label" for="phone_target">2. رقم الهاتف المراد شحنه</label>
+        <input class="text-input ltr" type="tel" id="phone_target" name="phone_target" placeholder="مثال: 0912345678" required>
+
+        <label class="step-label" for="amount">3. المبلغ المطلوب (SDG)</label>
+        <input class="text-input ltr" type="number" id="amount" name="amount" min="{{ min_amount }}" max="{{ max_amount }}" placeholder="أدخل المبلغ المطلوب" required>
+        <div class="hint">الحد الأدنى: <span class="ltr">{{ "{:,}".format(min_amount) }}</span> — الحد الأعلى: <span class="ltr">{{ "{:,}".format(max_amount) }}</span> SDG</div>
+
+        <div class="quick-amounts">
+            <button type="button" class="q-btn" onclick="setAmount(5000)">5,000</button>
+            <button type="button" class="q-btn" onclick="setAmount(10000)">10,000</button>
+            <button type="button" class="q-btn" onclick="setAmount(20000)">20,000</button>
+            <button type="button" class="q-btn" onclick="setAmount(30000)">30,000</button>
+            <button type="button" class="q-btn" onclick="setAmount(50000)">50,000</button>
+            <button type="button" class="q-btn" onclick="setAmount(100000)">100,000</button>
+        </div>
+
+        <div class="wallet-bar">
+            <span>رصيد محفظتك الحالي:</span>
+            <b class="ltr">{{ "{:,}".format(user.wallet_balance) }} SDG</b>
+        </div>
+
+        <button type="submit" class="submit-btn">تأكيد وشحن الرصيد ⚡</button>
+    </form>
+
+    <nav class="bottom-nav">
+        <a href="{{ url_for('home') }}" class="nav-item"><span class="nav-icon">🏠</span><span>الرئيسية</span></a>
+        <a href="{{ url_for('home') }}#services" class="nav-item active"><span class="nav-icon">▦</span><span>المتجر</span></a>
+        <a href="{{ url_for('my_orders') }}" class="nav-item"><span class="nav-icon">📋</span><span>طلباتي</span></a>
+        <a href="{{ url_for('wallet') }}" class="nav-item"><span class="nav-icon">👛</span><span>محفظتي</span></a>
+        <a href="{{ url_for('account') }}" class="nav-item"><span class="nav-icon">👤</span><span>حسابي</span></a>
+    </nav>
+
+    <script>
+        function setAmount(val) {
+            document.getElementById('amount').value = val;
+        }
+    </script>
+</body>
+</html>
