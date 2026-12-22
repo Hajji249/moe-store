@@ -8,56 +8,30 @@
     <style>
         * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Cairo', sans-serif; }
         body { background: #090814; color: #f8fafc; max-width: 520px; margin: 0 auto; padding-bottom: 40px; }
-        header {
-            display: flex; justify-content: space-between; align-items: center;
-            padding: 14px 16px; border-bottom: 1px solid #241f46; background: #131126;
-            position: sticky; top: 0; z-index: 20;
-        }
+        header { display: flex; justify-content: space-between; align-items: center; padding: 14px 16px; border-bottom: 1px solid #241f46; background: #131126; position: sticky; top: 0; z-index: 20; }
         header h1 { font-size: 16px; color: #c4b5fd; }
         .logout { font-size: 12px; color: #fca5a5; text-decoration: none; }
-        .stats {
-            display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; padding: 14px 16px;
-        }
-        .stat {
-            background: #131126; border: 1px solid #241f46; border-radius: 12px;
-            padding: 10px; text-align: center;
-        }
+        .stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; padding: 14px 16px; }
+        .stat { background: #131126; border: 1px solid #241f46; border-radius: 12px; padding: 10px; text-align: center; }
         .stat b { font-size: 18px; color: #a78bfa; display: block; }
         .stat span { font-size: 10.5px; color: #94a3b8; }
-        .box {
-            margin: 0 16px 16px; padding: 14px; background: #131126;
-            border: 1px solid #241f46; border-radius: 16px;
-        }
+        .box { margin: 0 16px 16px; padding: 14px; background: #131126; border: 1px solid #241f46; border-radius: 16px; }
         .box h2 { font-size: 14px; margin-bottom: 12px; border-right: 4px solid #7c3aed; padding-right: 8px; }
-        .alert {
-            margin: 10px 16px; padding: 10px; border-radius: 10px; font-size: 12px;
-            background: rgba(34,197,94,0.15); border: 1px solid #22c55e; color: #86efac;
-        }
+        .alert { margin: 10px 16px; padding: 10px; border-radius: 10px; font-size: 12px; background: rgba(34,197,94,0.15); border: 1px solid #22c55e; color: #86efac; }
         .alert.error { background: rgba(239,68,68,0.15); border-color: #ef4444; color: #fca5a5; }
-        .item {
-            padding: 10px 0; border-bottom: 1px solid rgba(255,255,255,0.06); font-size: 12px;
-        }
+        .item { padding: 10px 0; border-bottom: 1px solid rgba(255,255,255,0.06); font-size: 12px; }
         .item:last-child { border-bottom: none; }
         .row { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
         .actions { display: flex; gap: 6px; margin-top: 8px; }
-        .btn {
-            border: none; border-radius: 8px; padding: 6px 12px; font-size: 11px;
-            font-weight: 700; cursor: pointer; text-decoration: none; color: #fff;
-        }
+        .btn { border: none; border-radius: 8px; padding: 6px 12px; font-size: 11px; font-weight: 700; cursor: pointer; text-decoration: none; color: #fff; }
         .btn-approve { background: #16a34a; }
         .btn-reject { background: #dc2626; }
         .btn-link { background: #2563eb; }
         .btn-add { width: 100%; background: linear-gradient(90deg, #7c3aed, #2563eb); padding: 10px; font-size: 13px; }
-        .badge {
-            font-size: 10px; padding: 2px 8px; border-radius: 99px;
-            background: rgba(234,179,8,0.18); color: #fde047;
-        }
+        .badge { font-size: 10px; padding: 2px 8px; border-radius: 99px; background: rgba(234,179,8,0.18); color: #fde047; }
         .badge.ok { background: rgba(34,197,94,0.2); color: #86efac; }
         .badge.no { background: rgba(239,68,68,0.2); color: #fca5a5; }
-        input, select {
-            width: 100%; padding: 9px 10px; margin-bottom: 8px; border-radius: 10px;
-            border: 1px solid #241f46; background: #0d0b1a; color: #fff; font-size: 12.5px;
-        }
+        input, select { width: 100%; padding: 9px 10px; margin-bottom: 8px; border-radius: 10px; border: 1px solid #241f46; background: #0d0b1a; color: #fff; font-size: 12.5px; }
         .ltr { direction: ltr; unicode-bidi: isolate; display: inline-block; }
     </style>
 </head>
@@ -76,11 +50,12 @@
     {% endwith %}
 
     <div class="stats">
-        <div class="stat"><b>{{ users|length }}</b><span>المستخدمين</span></div>
-        <div class="stat"><b>{{ products|length }}</b><span>المنتجات</span></div>
-        <div class="stat"><b>{{ transactions|selectattr('status', 'equalto', 'قيد المراجعة')|list|length }}</b><span>طلبات معلّقة</span></div>
+        <div class="stat"><b>{{ categories|length }}</b><span>الأقسام</span></div>
+        <div class="stat"><b>{{ services|length }}</b><span>الألعاب/الخدمات</span></div>
+        <div class="stat"><b>{{ packages|length }}</b><span>الباقات</span></div>
     </div>
 
+    <!-- طلبات الشحن -->
     <div class="box">
         <h2>طلبات شحن المحفظة</h2>
         {% if transactions %}
@@ -100,7 +75,7 @@
                     {% endif %}
                     {% if tx.status == 'قيد المراجعة' %}
                     <form method="POST" action="{{ url_for('admin_tx_action', tx_id=tx.id, action='approve') }}">
-                        <button type="submit" class="btn btn-approve">✔ قبول وشحن</button>
+                        <button type="submit" class="btn btn-approve">✔ قبول</button>
                     </form>
                     <form method="POST" action="{{ url_for('admin_tx_action', tx_id=tx.id, action='reject') }}">
                         <button type="submit" class="btn btn-reject">✖ رفض</button>
@@ -114,35 +89,69 @@
         {% endif %}
     </div>
 
+    <!-- 1. إدارة الأقسام الرئيسية -->
     <div class="box">
-        <h2>إضافة منتج جديد</h2>
-        <form method="POST" action="{{ url_for('admin_add_product') }}">
-            <input type="text" name="name" placeholder="اسم المنتج (مثال: شدات ببجي 660 UC)" required>
-            <select name="category">
-                <option value="شحن الألعاب">شحن الألعاب</option>
-                <option value="اشتراكات رقمية">اشتراكات رقمية</option>
-                <option value="البطاقات الرقمية">البطاقات الرقمية</option>
-                <option value="خدمات إلكترونية">خدمات إلكترونية</option>
-            </select>
-            <input type="text" name="price" placeholder="السعر (مثال: 12,000 SDG)" required>
-            <input type="text" name="badge" placeholder="وسم اختياري (مثال: فوري / جديد)">
+        <h2>1. إضافة قسم رئيسي</h2>
+        <form method="POST" action="{{ url_for('admin_add_category') }}">
+            <input type="text" name="name" placeholder="اسم القسم (مثال: شحن الألعاب)" required>
             <input type="text" name="icon" placeholder="إيموجي الأيقونة (مثال: 🎮)" value="🎮">
-            <button type="submit" class="btn btn-add">+ إضافة المنتج للمتجر</button>
+            <button type="submit" class="btn btn-add">+ إضافة قسم</button>
         </form>
-    </div>
-
-    <div class="box">
-        <h2>المنتجات الحالية ({{ products|length }})</h2>
-        {% for p in products %}
+        {% for c in categories %}
         <div class="item row">
-            <div>{{ p.icon }} <b>{{ p.name }}</b><div style="font-size:10.5px; color:#94a3b8;">{{ p.price }} • {{ p.category }}</div></div>
-            <form method="POST" action="{{ url_for('admin_delete_product', pid=p.id) }}">
+            <span>{{ c.icon }} <b>{{ c.name }}</b></span>
+            <form method="POST" action="{{ url_for('admin_delete_category', cid=c.id) }}">
                 <button type="submit" class="btn btn-reject">حذف</button>
             </form>
         </div>
         {% endfor %}
     </div>
 
+    <!-- 2. إدارة الألعاب والخدمات -->
+    <div class="box">
+        <h2>2. إضافة لعبة / خدمة داخل قسم</h2>
+        <form method="POST" action="{{ url_for('admin_add_service') }}">
+            <select name="category_id" required>
+                {% for c in categories %}<option value="{{ c.id }}">{{ c.name }}</option>{% endfor %}
+            </select>
+            <input type="text" name="name" placeholder="اسم اللعبة/الخدمة (مثال: ببجي موبايل)" required>
+            <input type="text" name="badge" placeholder="وسم اختياري (مثال: الأكثر طلباً)">
+            <input type="text" name="icon" placeholder="إيموجي الأيقونة (مثال: 🔥)" value="🔥">
+            <button type="submit" class="btn btn-add">+ إضافة لعبة / خدمة</button>
+        </form>
+        {% for s in services %}
+        <div class="item row">
+            <div>{{ s.icon }} <b>{{ s.name }}</b> <span style="font-size:10px; color:#94a3b8;">({{ s.category_name }})</span></div>
+            <form method="POST" action="{{ url_for('admin_delete_service', sid=s.id) }}">
+                <button type="submit" class="btn btn-reject">حذف</button>
+            </form>
+        </div>
+        {% endfor %}
+    </div>
+
+    <!-- 3. إدارة الباقات وعروض الشحن -->
+    <div class="box">
+        <h2>3. إضافة باقة / عرض شحن</h2>
+        <form method="POST" action="{{ url_for('admin_add_package') }}">
+            <select name="service_id" required>
+                {% for s in services %}<option value="{{ s.id }}">{{ s.name }}</option>{% endfor %}
+            </select>
+            <input type="text" name="name" placeholder="اسم الباقة (مثال: 60 شدة)" required>
+            <input type="text" name="price" placeholder="السعر (مثال: 1,200 SDG)" required>
+            <input type="text" name="badge" placeholder="وسم اختياري (مثال: فوري)">
+            <button type="submit" class="btn btn-add">+ إضافة باقة</button>
+        </form>
+        {% for p in packages %}
+        <div class="item row">
+            <div><b>{{ p.service_name }}</b>: {{ p.name }} <div style="font-size:10.5px; color:#a78bfa;">{{ p.price }}</div></div>
+            <form method="POST" action="{{ url_for('admin_delete_package', pid=p.id) }}">
+                <button type="submit" class="btn btn-reject">حذف</button>
+            </form>
+        </div>
+        {% endfor %}
+    </div>
+
+    <!-- المستخدمين -->
     <div class="box">
         <h2>المستخدمين ({{ users|length }})</h2>
         {% for u in users %}
