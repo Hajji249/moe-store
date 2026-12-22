@@ -69,9 +69,32 @@ def get_db():
     return conn
 
 
+def get_setting(key, default=""):
+    conn = get_db()
+    row = conn.execute("SELECT value FROM settings WHERE key = ?", (key,)).fetchone()
+    conn.close()
+    return row["value"] if row else default
+
+
 def init_db():
     conn = get_db()
     c = conn.cursor()
+
+    c.execute("""
+        CREATE TABLE IF NOT EXISTS settings (
+            key TEXT PRIMARY KEY,
+            value TEXT
+        )
+    """)
+    default_settings = [
+        ("airtime_active", "1"),
+        ("airtime_min", "5000"),
+        ("airtime_max", "100000"),
+    ]
+    c.executemany(
+        "INSERT OR IGNORE INTO settings (key, value) VALUES (?, ?)",
+        default_settings,
+    )
 
     c.execute("""
         CREATE TABLE IF NOT EXISTS categories (
@@ -282,7 +305,14 @@ def home():
         ORDER BY s.id ASC
     """).fetchall()
     conn.close()
-    return render_template("index.html", categories=categories, services=services, user=get_current_user())
+    airtime_active = get_setting("airtime_active", "1") == "1"
+    return render_template(
+        "index.html",
+        categories=categories,
+        services=services,
+        user=get_current_user(),
+        airtime_active=airtime_active,
+    )
 
 
 @app.route("/category/<int:cat_id>")
@@ -323,8 +353,11 @@ def service_view(srv_id):
 @login_required
 def airtime():
     init_db()
-    min_amount = 5000
-    max_amount = 100000
+    if get_setting("airtime_active", "1") != "1":
+        flash("خدمة شحن الرصيد متوقفة مؤقتاً للصيانة", "error")
+        return redirect(url_for("home"))
+    min_amount = int(get_setting("airtime_min", "5000"))
+    max_amount = int(get_setting("airtime_max", "100000"))
 
     if request.method == "POST":
         network = request.form.get("network", "").strip()
@@ -700,6 +733,11 @@ def admin_dashboard():
     users = conn.execute("SELECT id, full_name, phone, email, wallet_balance FROM users ORDER BY id DESC").fetchall()
     payment_methods = conn.execute("SELECT * FROM payment_methods ORDER BY id ASC").fetchall()
     conn.close()
+    airtime_settings = {
+        "active": get_setting("airtime_active", "1") == "1",
+        "min": get_setting("airtime_min", "5000"),
+        "max": get_setting("airtime_max", "100000"),
+    }
     active_tab = request.args.get("tab", "product_orders")
     return render_template(
         "admin.html",
@@ -710,8 +748,35 @@ def admin_dashboard():
         packages=packages,
         users=users,
         payment_methods=payment_methods,
+        airtime_settings=airtime_settings,
         active_tab=active_tab,
     )
+
+
+@app.route("/admin/airtime/settings", methods=["POST"])
+@admin_required
+def admin_airtime_settings():
+    active = "1" if request.form.get("airtime_active") == "1" else "0"
+    min_val = request.form.get("airtime_min", "5000").strip()
+    max_val = request.form.get("airtime_max", "100000").strip()
+    if not min_val.isdigit():
+        min_val = "5000"
+    if not max_val.isdigit():
+        max_val = "100000"
+
+    conn = get_db()
+    conn.executemany(
+        "INSERT OR REPLACE INTO settings (key, value) VALUES (?, ?)",
+        [
+            ("airtime_active", active),
+            ("airtime_min", min_val),
+            ("airtime_max", max_val),
+        ],
+    )
+    conn.commit()
+    conn.close()
+    flash("تم تحديث إعدادات رصيد كل الشبكات بنجاح", "success")
+    return redirect(url_for("admin_dashboard", tab="services"))
 
 
 @app.route("/admin/order/<int:order_id>/<action>", methods=["POST"])
