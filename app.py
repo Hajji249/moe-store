@@ -24,9 +24,18 @@ os.makedirs(UPLOAD_FOLDER, exist_ok=True)
 app.config["UPLOAD_FOLDER"] = UPLOAD_FOLDER
 app.config["MAX_CONTENT_LENGTH"] = 5 * 1024 * 1024
 
+LOGO_FOLDER = os.path.join("static", "logos")
+ALLOWED_LOGO_EXTENSIONS = {"png", "jpg", "jpeg", "webp", "svg"}
+os.makedirs(LOGO_FOLDER, exist_ok=True)
+app.config["LOGO_FOLDER"] = LOGO_FOLDER
+
 
 def allowed_file(filename):
     return "." in filename and filename.rsplit(".", 1)[1].lower() in ALLOWED_EXTENSIONS
+
+
+def allowed_logo(filename):
+    return "." in filename and filename.rsplit(".", 1)[1].lower() in ALLOWED_LOGO_EXTENSIONS
 
 
 def parse_price(price_text):
@@ -79,9 +88,14 @@ def init_db():
             name TEXT NOT NULL,
             icon TEXT DEFAULT '🎮',
             badge TEXT,
+            logo TEXT,
             FOREIGN KEY (category_id) REFERENCES categories (id)
         )
     """)
+
+    srv_cols = [row["name"] for row in c.execute("PRAGMA table_info(services)").fetchall()]
+    if "logo" not in srv_cols:
+        c.execute("ALTER TABLE services ADD COLUMN logo TEXT")
 
     c.execute("""
         CREATE TABLE IF NOT EXISTS packages (
@@ -763,7 +777,7 @@ def admin_delete_category(cid):
     return redirect(url_for("admin_dashboard", tab="categories"))
 
 
-# --- الألعاب والخدمات ---
+# --- الألعاب والخدمات (مع رفع الشعار) ---
 @app.route("/admin/service/add", methods=["POST"])
 @admin_required
 def admin_add_service():
@@ -771,9 +785,18 @@ def admin_add_service():
     name = request.form.get("name", "").strip()
     icon = request.form.get("icon", "🎮").strip() or "🎮"
     badge = request.form.get("badge", "").strip()
+    logo_filename = None
+    file = request.files.get("logo")
+    if file and file.filename != "" and allowed_logo(file.filename):
+        safe_name = secure_filename(file.filename)
+        logo_filename = f"srv_{int(time.time())}_{safe_name}"
+        file.save(os.path.join(app.config["LOGO_FOLDER"], logo_filename))
     if category_id and name:
         conn = get_db()
-        conn.execute("INSERT INTO services (category_id, name, icon, badge) VALUES (?, ?, ?, ?)", (category_id, name, icon, badge))
+        conn.execute(
+            "INSERT INTO services (category_id, name, icon, badge, logo) VALUES (?, ?, ?, ?, ?)",
+            (category_id, name, icon, badge, logo_filename),
+        )
         conn.commit()
         conn.close()
         flash("تمت إضافة اللعبة/الخدمة بنجاح", "success")
@@ -787,12 +810,22 @@ def admin_edit_service(sid):
     name = request.form.get("name", "").strip()
     icon = request.form.get("icon", "🎮").strip() or "🎮"
     badge = request.form.get("badge", "").strip()
+    file = request.files.get("logo")
     if category_id and name:
         conn = get_db()
-        conn.execute(
-            "UPDATE services SET category_id = ?, name = ?, icon = ?, badge = ? WHERE id = ?",
-            (category_id, name, icon, badge, sid),
-        )
+        if file and file.filename != "" and allowed_logo(file.filename):
+            safe_name = secure_filename(file.filename)
+            logo_filename = f"srv_{sid}_{int(time.time())}_{safe_name}"
+            file.save(os.path.join(app.config["LOGO_FOLDER"], logo_filename))
+            conn.execute(
+                "UPDATE services SET category_id = ?, name = ?, icon = ?, badge = ?, logo = ? WHERE id = ?",
+                (category_id, name, icon, badge, logo_filename, sid),
+            )
+        else:
+            conn.execute(
+                "UPDATE services SET category_id = ?, name = ?, icon = ?, badge = ? WHERE id = ?",
+                (category_id, name, icon, badge, sid),
+            )
         conn.commit()
         conn.close()
         flash("تم تعديل ونقل الخدمة بنجاح", "success")
