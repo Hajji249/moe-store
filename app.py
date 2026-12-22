@@ -317,6 +317,77 @@ def service_view(srv_id):
 
 
 # ========================
+# شحن الرصيد المفتوح (زين - سوداني - MTN)
+# ========================
+@app.route("/airtime", methods=["GET", "POST"])
+@login_required
+def airtime():
+    init_db()
+    min_amount = 5000
+    max_amount = 100000
+
+    if request.method == "POST":
+        network = request.form.get("network", "").strip()
+        phone_target = request.form.get("phone_target", "").strip()
+        try:
+            amount = int(request.form.get("amount", "0"))
+        except ValueError:
+            amount = 0
+
+        if network not in ("زين", "سوداني", "MTN"):
+            flash("يرجى اختيار الشبكة الصحيحة", "error")
+            return render_template("airtime.html", user=get_current_user(), min_amount=min_amount, max_amount=max_amount)
+
+        if len(phone_target) < 9:
+            flash("يرجى إدخال رقم هاتف صحيح", "error")
+            return render_template("airtime.html", user=get_current_user(), min_amount=min_amount, max_amount=max_amount)
+
+        if amount < min_amount or amount > max_amount:
+            flash(f"المبلغ يجب أن يكون بين {min_amount:,} و {max_amount:,} SDG", "error")
+            return render_template("airtime.html", user=get_current_user(), min_amount=min_amount, max_amount=max_amount)
+
+        conn = get_db()
+        user = conn.execute("SELECT * FROM users WHERE id = ?", (session["user_id"],)).fetchone()
+
+        # خصم ذرّي آمن من المحفظة
+        cur = conn.execute(
+            "UPDATE users SET wallet_balance = wallet_balance - ? WHERE id = ? AND wallet_balance >= ?",
+            (amount, user["id"], amount),
+        )
+        if cur.rowcount == 0:
+            conn.close()
+            flash(f"رصيدك غير كافٍ! المطلوب {amount:,} SDG ورصيدك الحالي {user['wallet_balance']:,} SDG.", "error")
+            return redirect(url_for("wallet"))
+
+        service_name = f"رصيد {network}"
+        package_name = f"شحن رصيد حر ({amount:,} SDG)"
+        cur = conn.execute(
+            "INSERT INTO orders (user_id, service_name, package_name, price_amount, target_info, status) VALUES (?, ?, ?, ?, ?, 'قيد التنفيذ')",
+            (user["id"], service_name, package_name, amount, phone_target),
+        )
+        order_id = cur.lastrowid
+        conn.execute(
+            "INSERT INTO wallet_transactions (user_id, tx_type, amount, note, status) VALUES (?, 'purchase', ?, ?, 'مكتمل')",
+            (user["id"], -amount, f"طلب رصيد #{order_id}: {network} - {phone_target}"),
+        )
+        conn.commit()
+        conn.close()
+
+        send_telegram_alert(
+            f"📱 <b>طلب شحن رصيد #{order_id}</b>\n"
+            f"العميل: {user['full_name']} ({user['phone']})\n"
+            f"الشبكة: <b>{network}</b>\n"
+            f"الرقم: <code>{phone_target}</code>\n"
+            f"المبلغ: {amount:,} SDG"
+        )
+
+        flash(f"تم تأكيد طلب شحن {amount:,} SDG لشبكة {network} بنجاح!", "success")
+        return redirect(url_for("my_orders"))
+
+    return render_template("airtime.html", user=get_current_user(), min_amount=min_amount, max_amount=max_amount)
+
+
+# ========================
 # الطلبات المباشرة (خصم من المحفظة)
 # ========================
 @app.route("/order/create/<int:pkg_id>", methods=["POST"])
