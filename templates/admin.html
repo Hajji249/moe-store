@@ -52,6 +52,7 @@
         .btn-approve { background: #16a34a; }
         .btn-reject { background: #dc2626; }
         .btn-edit { background: #2563eb; }
+        .btn-hide { background: #475569; }
         .btn-save { background: #7c3aed; width: 100%; padding: 9px; font-size: 12px; margin-top: 4px; }
         .btn-add { width: 100%; background: linear-gradient(90deg, #7c3aed, #2563eb); padding: 10px; font-size: 13px; }
         .badge { font-size: 10px; padding: 2px 8px; border-radius: 99px; background: rgba(234,179,8,0.18); color: #fde047; }
@@ -187,7 +188,7 @@
         </div>
     </div>
 
-    <!-- 2. الأقسام الرئيسية -->
+    <!-- 2. الأقسام الرئيسية (مع الإظهار والإخفاء) -->
     <div id="tab-categories" class="tab-pane {{ 'active' if active_tab == 'categories' else '' }}">
         <div class="box">
             <h2>إضافة قسم رئيسي</h2>
@@ -202,8 +203,16 @@
             {% for c in categories %}
             <div class="item">
                 <div class="row">
-                    <span>{{ c.icon }} <b>{{ c.name }}</b></span>
+                    <span>
+                        {{ c.icon }} <b>{{ c.name }}</b>
+                        <span class="badge {{ 'ok' if c.is_active else 'no' }}">{{ 'ظاهر' if c.is_active else 'مخفي' }}</span>
+                    </span>
                     <div class="actions" style="margin-top:0;">
+                        <form method="POST" action="{{ url_for('admin_toggle_category', cid=c.id) }}">
+                            <button type="submit" class="btn {{ 'btn-hide' if c.is_active else 'btn-approve' }}">
+                                {{ 'إخفاء' if c.is_active else 'إظهار' }}
+                            </button>
+                        </form>
                         <button type="button" class="btn btn-edit" onclick="toggleEdit('cat-{{ c.id }}')">✎ تعديل</button>
                         <form method="POST" action="{{ url_for('admin_delete_category', cid=c.id) }}" onsubmit="return confirm('حذف هذا القسم سيحذف كل الخدمات والباقات بداخله. متأكد؟')">
                             <button type="submit" class="btn btn-reject">حذف</button>
@@ -222,7 +231,7 @@
         </div>
     </div>
 
-    <!-- 3. الألعاب والخدمات (مع رفع الشعار والتعديل والنقل) -->
+    <!-- 3. الألعاب والخدمات (مع رفع الشعار والإظهار والإخفاء والتعديل والنقل) -->
     <div id="tab-services" class="tab-pane {{ 'active' if active_tab == 'services' else '' }}">
         <div class="box">
             <h2>إضافة لعبة / خدمة جديدة</h2>
@@ -251,11 +260,17 @@
                         {% endif %}
                         <div>
                             <b>{{ s.name }}</b>
+                            <span class="badge {{ 'ok' if s.is_active else 'no' }}">{{ 'ظاهرة' if s.is_active else 'مخفية' }}</span>
                             <div style="font-size:10.5px; color:#94a3b8;">القسم: {{ s.category_name }} {% if s.badge %}• {{ s.badge }}{% endif %}</div>
                         </div>
                     </div>
                     <div class="actions" style="margin-top:0;">
-                        <button type="button" class="btn btn-edit" onclick="toggleEdit('srv-{{ s.id }}')">✎ تعديل / نقل</button>
+                        <form method="POST" action="{{ url_for('admin_toggle_service', sid=s.id) }}">
+                            <button type="submit" class="btn {{ 'btn-hide' if s.is_active else 'btn-approve' }}">
+                                {{ 'إخفاء' if s.is_active else 'إظهار' }}
+                            </button>
+                        </form>
+                        <button type="button" class="btn btn-edit" onclick="toggleEdit('srv-{{ s.id }}')">✎ تعديل</button>
                         <form method="POST" action="{{ url_for('admin_delete_service', sid=s.id) }}" onsubmit="return confirm('حذف هذه الخدمة وباقاتها؟')">
                             <button type="submit" class="btn btn-reject">حذف</button>
                         </form>
