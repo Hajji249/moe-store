@@ -378,7 +378,7 @@
         </div>
     </div>
 
-    <!-- 6. إدارة طرق الدفع اليدوية -->
+    <!-- 6. إدارة طرق الدفع اليدوية (مع الإظهار والإخفاء السريع) -->
     <div id="tab-payments" class="tab-pane {{ 'active' if active_tab == 'payments' else '' }}">
         <div class="box">
             <h2>إضافة طريقة دفع يدوية</h2>
@@ -402,6 +402,11 @@
                         <div style="font-size:11px; color:#94a3b8;">{{ m.account_name }} • <span class="ltr">{{ m.account_number }}</span></div>
                     </div>
                     <div class="actions" style="margin-top:0;">
+                        <form method="POST" action="{{ url_for('admin_toggle_payment', mid=m.id) }}">
+                            <button type="submit" class="btn {{ 'btn-hide' if m.is_active else 'btn-approve' }}">
+                                {{ 'إخفاء' if m.is_active else 'إظهار' }}
+                            </button>
+                        </form>
                         <button type="button" class="btn btn-edit" onclick="toggleEdit('pay-{{ m.id }}')">✎ تعديل</button>
                         <form method="POST" action="{{ url_for('admin_delete_payment', mid=m.id) }}" onsubmit="return confirm('حذف طريقة الدفع؟')">
                             <button type="submit" class="btn btn-reject">حذف</button>
