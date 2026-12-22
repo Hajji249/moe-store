@@ -683,7 +683,7 @@ def admin_tx_action(tx_id, action):
     return redirect(url_for("admin_dashboard", tab="orders"))
 
 
-# --- طرق الدفع اليدوية ---
+# --- طرق الدفع اليدوية (مع الإظهار والإخفاء السريع) ---
 @app.route("/admin/payment/add", methods=["POST"])
 @admin_required
 def admin_add_payment():
@@ -728,6 +728,20 @@ def admin_edit_payment(mid):
         conn.commit()
         conn.close()
         flash("تم تحديث طريقة الدفع بنجاح", "success")
+    return redirect(url_for("admin_dashboard", tab="payments"))
+
+
+@app.route("/admin/payment/toggle/<int:mid>", methods=["POST"])
+@admin_required
+def admin_toggle_payment(mid):
+    conn = get_db()
+    method = conn.execute("SELECT is_active FROM payment_methods WHERE id = ?", (mid,)).fetchone()
+    if method:
+        new_status = 0 if method["is_active"] else 1
+        conn.execute("UPDATE payment_methods SET is_active = ? WHERE id = ?", (new_status, mid))
+        conn.commit()
+        flash("تم تفعيل وإظهار طريقة الدفع للعملاء" if new_status else "تم تعطيل وإخفاء طريقة الدفع مؤقتاً", "success")
+    conn.close()
     return redirect(url_for("admin_dashboard", tab="payments"))
 
 
