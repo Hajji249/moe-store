@@ -316,7 +316,7 @@
         </div>
     </div>
 
-    <!-- 5. المستخدمين وتعديل الرصيد -->
+    <!-- 5. المستخدمين وتعديل الرصيد وكلمة المرور -->
     <div id="tab-users" class="tab-pane {{ 'active' if active_tab == 'users' else '' }}">
         <div class="box">
             <h2>المستخدمين ({{ users|length }})</h2>
@@ -336,6 +336,10 @@
                         <option value="sub">- خصم</option>
                     </select>
                     <button type="submit" class="btn btn-approve">تنفيذ</button>
+                </form>
+                <form class="inline-bal" method="POST" action="{{ url_for('admin_user_password', uid=u.id) }}" style="margin-top:6px;">
+                    <input type="text" name="new_password" minlength="4" placeholder="كلمة مرور جديدة للمستخدم" required>
+                    <button type="submit" class="btn btn-edit">تغيير</button>
                 </form>
             </div>
             {% endfor %}
