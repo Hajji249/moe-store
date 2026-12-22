@@ -63,6 +63,19 @@ def init_db():
         )
     """)
 
+    # جدول طرق الدفع اليدوية
+    c.execute("""
+        CREATE TABLE IF NOT EXISTS payment_methods (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            name TEXT NOT NULL,
+            account_name TEXT NOT NULL,
+            account_number TEXT NOT NULL,
+            instructions TEXT,
+            min_amount INTEGER DEFAULT 500,
+            is_active INTEGER DEFAULT 1
+        )
+    """)
+
     c.execute("""
         CREATE TABLE IF NOT EXISTS users (
             id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -96,6 +109,19 @@ def init_db():
     tx_cols = [row["name"] for row in c.execute("PRAGMA table_info(wallet_transactions)").fetchall()]
     if "receipt" not in tx_cols:
         c.execute("ALTER TABLE wallet_transactions ADD COLUMN receipt TEXT")
+
+    # إضافة طرق دفع افتراضية إذا كان الجدول فارغاً (عدّل الأرقام من لوحة التحكم)
+    if c.execute("SELECT COUNT(*) FROM payment_methods").fetchone()[0] == 0:
+        default_methods = [
+            ("بنكك (Bankak)", "محمد الحاج بدوي", "0000000", "قم بالتحويل ثم ارفع صورة الإشعار وأدخل رقم العملية.", 500, 1),
+            ("فوري (Fawry)", "محمد الحاج بدوي", "0000000", "أرسل المبلغ عبر فوري ثم أرفق الإشعار.", 500, 1),
+            ("أوكاش (O-Cash)", "محمد الحاج بدوي", "0000000", "أرسل المبلغ عبر أوكاش وأرفق إثبات الدفع.", 500, 1),
+            ("USDT (TRC20 / Binance)", "Moe Store Wallet", "TXXXXXXXXXXXXXXXXXXXX", "تأكد من اختيار الشبكة الصحيحة قبل التحويل.", 1000, 1),
+        ]
+        c.executemany(
+            "INSERT INTO payment_methods (name, account_name, account_number, instructions, min_amount, is_active) VALUES (?, ?, ?, ?, ?, ?)",
+            default_methods,
+        )
 
     if c.execute("SELECT COUNT(*) FROM categories").fetchone()[0] == 0:
         c.execute("INSERT INTO categories (name, icon) VALUES ('شحن الألعاب', '🎮')")
@@ -310,14 +336,19 @@ def wallet():
     init_db()
     user = get_current_user()
     conn = get_db()
+    payment_methods = conn.execute("SELECT * FROM payment_methods WHERE is_active = 1 ORDER BY id ASC").fetchall()
 
     if request.method == "POST":
         try:
             amount = int(request.form.get("amount", "0"))
         except ValueError:
             amount = 0
-        method = request.form.get("method", "بنكك / فوري").strip()
+        method_id = request.form.get("method_id")
         ref = request.form.get("ref", "").strip()
+
+        method_row = conn.execute("SELECT * FROM payment_methods WHERE id = ?", (method_id,)).fetchone()
+        method_name = method_row["name"] if method_row else request.form.get("method", "دفع يدوي").strip()
+        min_required = method_row["min_amount"] if method_row else 500
 
         receipt_filename = None
         file = request.files.get("receipt")
@@ -329,29 +360,30 @@ def wallet():
             else:
                 flash("صيغة الصورة غير مدعومة (يرجى رفع JPG أو PNG أو WEBP)", "error")
                 transactions = conn.execute(
-                    "SELECT * FROM wallet_transactions WHERE user_id = ? ORDER BY id DESC LIMIT 20",
+                    "SELECT * FROM wallet_transactions WHERE user_id = ? ORDER BY id DESC LIMIT 30",
                     (user["id"],),
                 ).fetchall()
                 conn.close()
-                return render_template("wallet.html", user=user, transactions=transactions)
+                return render_template("wallet.html", user=user, transactions=transactions, payment_methods=payment_methods)
 
-        if amount < 500:
-            flash("الحد الأدنى لطلب الشحن هو 500 SDG", "error")
+        if amount < min_required:
+            flash(f"الحد الأدنى للإيداع عبر {method_name} هو {min_required:,} SDG", "error")
         else:
-            note = f"طلب شحن عبر {method}" + (f" - مرجع: {ref}" if ref else "")
+            note = f"إيداع عبر {method_name}" + (f" • مرجع: {ref}" if ref else "")
             conn.execute(
                 "INSERT INTO wallet_transactions (user_id, tx_type, amount, note, receipt, status) VALUES (?, 'deposit', ?, ?, ?, 'قيد المراجعة')",
                 (user["id"], amount, note, receipt_filename),
             )
             conn.commit()
-            flash("تم إرسال طلب الشحن وإرفاق الإشعار بنجاح! سيتم مراجعته وإضافة الرصيد قريباً.", "success")
+            flash("تم إرسال طلب الإيداع بنجاح! سيتم مراجعته وإضافة الرصيد لمحفظتك قريباً.", "success")
+            return redirect(url_for("wallet"))
 
     transactions = conn.execute(
-        "SELECT * FROM wallet_transactions WHERE user_id = ? ORDER BY id DESC LIMIT 20",
+        "SELECT * FROM wallet_transactions WHERE user_id = ? ORDER BY id DESC LIMIT 30",
         (user["id"],),
     ).fetchall()
     conn.close()
-    return render_template("wallet.html", user=user, transactions=transactions)
+    return render_template("wallet.html", user=user, transactions=transactions, payment_methods=payment_methods)
 
 
 # ========================
@@ -400,6 +432,7 @@ def admin_dashboard():
         ORDER BY p.id DESC
     """).fetchall()
     users = conn.execute("SELECT id, full_name, phone, email, wallet_balance FROM users ORDER BY id DESC").fetchall()
+    payment_methods = conn.execute("SELECT * FROM payment_methods ORDER BY id ASC").fetchall()
     conn.close()
     active_tab = request.args.get("tab", "orders")
     return render_template(
@@ -409,6 +442,7 @@ def admin_dashboard():
         services=services,
         packages=packages,
         users=users,
+        payment_methods=payment_methods,
         active_tab=active_tab,
     )
 
@@ -422,13 +456,72 @@ def admin_tx_action(tx_id, action):
         if action == "approve":
             conn.execute("UPDATE users SET wallet_balance = wallet_balance + ? WHERE id = ?", (tx["amount"], tx["user_id"]))
             conn.execute("UPDATE wallet_transactions SET status = 'مقبول' WHERE id = ?", (tx_id,))
-            flash(f"تم قبول الطلب وإضافة {tx['amount']:,} SDG لمحفظة العميل", "success")
+            flash(f"تم قبول الإيداع وإضافة {tx['amount']:,} SDG لمحفظة العميل", "success")
         elif action == "reject":
             conn.execute("UPDATE wallet_transactions SET status = 'مرفوض' WHERE id = ?", (tx_id,))
-            flash("تم رفض طلب الشحن", "error")
+            flash("تم رفض طلب الإيداع", "error")
         conn.commit()
     conn.close()
     return redirect(url_for("admin_dashboard", tab="orders"))
+
+
+# --- طرق الدفع اليدوية ---
+@app.route("/admin/payment/add", methods=["POST"])
+@admin_required
+def admin_add_payment():
+    name = request.form.get("name", "").strip()
+    account_name = request.form.get("account_name", "").strip()
+    account_number = request.form.get("account_number", "").strip()
+    instructions = request.form.get("instructions", "").strip()
+    try:
+        min_amount = int(request.form.get("min_amount", "500"))
+    except ValueError:
+        min_amount = 500
+    if name and account_name and account_number:
+        conn = get_db()
+        conn.execute(
+            "INSERT INTO payment_methods (name, account_name, account_number, instructions, min_amount, is_active) VALUES (?, ?, ?, ?, ?, 1)",
+            (name, account_name, account_number, instructions, min_amount),
+        )
+        conn.commit()
+        conn.close()
+        flash("تمت إضافة طريقة الدفع بنجاح", "success")
+    return redirect(url_for("admin_dashboard", tab="payments"))
+
+
+@app.route("/admin/payment/edit/<int:mid>", methods=["POST"])
+@admin_required
+def admin_edit_payment(mid):
+    name = request.form.get("name", "").strip()
+    account_name = request.form.get("account_name", "").strip()
+    account_number = request.form.get("account_number", "").strip()
+    instructions = request.form.get("instructions", "").strip()
+    is_active = 1 if request.form.get("is_active") == "1" else 0
+    try:
+        min_amount = int(request.form.get("min_amount", "500"))
+    except ValueError:
+        min_amount = 500
+    if name and account_name and account_number:
+        conn = get_db()
+        conn.execute(
+            "UPDATE payment_methods SET name = ?, account_name = ?, account_number = ?, instructions = ?, min_amount = ?, is_active = ? WHERE id = ?",
+            (name, account_name, account_number, instructions, min_amount, is_active, mid),
+        )
+        conn.commit()
+        conn.close()
+        flash("تم تحديث طريقة الدفع بنجاح", "success")
+    return redirect(url_for("admin_dashboard", tab="payments"))
+
+
+@app.route("/admin/payment/delete/<int:mid>", methods=["POST"])
+@admin_required
+def admin_delete_payment(mid):
+    conn = get_db()
+    conn.execute("DELETE FROM payment_methods WHERE id = ?", (mid,))
+    conn.commit()
+    conn.close()
+    flash("تم حذف طريقة الدفع", "success")
+    return redirect(url_for("admin_dashboard", tab="payments"))
 
 
 # --- الأقسام ---
