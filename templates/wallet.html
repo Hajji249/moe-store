@@ -129,7 +129,7 @@
             <label>صورة إثبات الدفع / الإشعار</label>
             <label class="upload-box" for="receipt-input">
                 <span id="upload-text">📎 اضغط هنا لرفع صورة الإشعار (JPG / PNG)</span>
-                <input id="receipt-input" type="file" name="receipt" accept="image/*" onchange="previewReceipt(this)">
+                <input id="receipt-input" type="file" name="receipt" accept="image/*" required onchange="previewReceipt(this)">
                 <img id="preview-img" class="preview-img" alt="معاينة الإشعار">
             </label>
 
@@ -163,7 +163,7 @@
     <nav class="bottom-nav">
         <a href="{{ url_for('home') }}" class="nav-item"><span class="nav-icon">🏠</span><span>الرئيسية</span></a>
         <a href="{{ url_for('home') }}#services" class="nav-item"><span class="nav-icon">▦</span><span>المتجر</span></a>
-        <a href="{{ url_for('wallet') }}" class="nav-item"><span class="nav-icon">📋</span><span>طلباتي</span></a>
+        <a href="{{ url_for('my_orders') }}" class="nav-item"><span class="nav-icon">📋</span><span>طلباتي</span></a>
         <a href="{{ url_for('wallet') }}" class="nav-item active"><span class="nav-icon">👛</span><span>محفظتي</span></a>
         <a href="{{ url_for('account') }}" class="nav-item"><span class="nav-icon">👤</span><span>حسابي</span></a>
     </nav>
