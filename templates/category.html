@@ -6,67 +6,158 @@
     <title>{{ category.name }} | Moe Store</title>
     <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
     <style>
+        :root {
+            --bg-dark: #090814;
+            --card-bg: #131126;
+            --card-border: #241f46;
+            --primary: #7c3aed;
+            --secondary: #2563eb;
+            --text-main: #f8fafc;
+            --text-muted: #94a3b8;
+        }
         * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Cairo', sans-serif; }
-        body { background: #090814; color: #f8fafc; max-width: 480px; margin: 0 auto; min-height: 100vh; padding-bottom: 90px; }
+        body {
+            background: var(--bg-dark);
+            color: var(--text-main);
+            max-width: 480px;
+            margin: 0 auto;
+            min-height: 100vh;
+            padding-bottom: 92px;
+        }
         header {
-            display: flex; align-items: center; justify-content: space-between;
-            padding: 14px 16px; border-bottom: 1px solid #241f46; background: #131126;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 12px 16px;
+            background: rgba(19, 17, 38, 0.92);
+            border-bottom: 1px solid var(--card-border);
+            position: sticky;
+            top: 0;
+            z-index: 20;
+            backdrop-filter: blur(8px);
         }
-        .back-btn { color: #c4b5fd; text-decoration: none; font-size: 13px; font-weight: 700; }
-        header h1 { font-size: 16px; }
-        .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; padding: 16px; }
-        .card {
-            background: #131126; border: 1px solid #241f46; border-radius: 16px;
-            padding: 18px 12px; text-align: center; text-decoration: none; color: #f8fafc;
-            position: relative; display: flex; flex-direction: column; align-items: center; gap: 8px;
+        .back-btn {
+            width: 38px; height: 38px; border-radius: 12px;
+            background: #1b1736; border: 1px solid var(--card-border);
+            display: flex; align-items: center; justify-content: center;
+            text-decoration: none; font-size: 18px; color: var(--text-main);
         }
-        .badge {
-            position: absolute; top: 10px; left: 10px; font-size: 9px; font-weight: 700;
-            background: linear-gradient(90deg, #7c3aed, #2563eb); padding: 2px 8px; border-radius: 99px;
+        header h1 { font-size: 16px; font-weight: 800; color: #c4b5fd; }
+        .spacer { width: 38px; }
+
+        .services {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+            padding: 16px;
         }
-        .icon { font-size: 34px; }
-        .name { font-size: 13.5px; font-weight: 700; }
-        .sub { font-size: 11px; color: #a78bfa; }
+        .srv-card {
+            position: relative;
+            background: var(--card-bg);
+            border: 1px solid var(--card-border);
+            border-radius: 18px;
+            padding: 18px 12px 14px;
+            text-align: center;
+            text-decoration: none;
+            color: var(--text-main);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            transition: transform 0.15s ease, border-color 0.15s ease;
+        }
+        .srv-card:active { transform: scale(0.98); border-color: var(--primary); }
+        .srv-badge {
+            position: absolute;
+            top: 9px; left: 9px;
+            font-size: 9.5px; font-weight: 700;
+            padding: 2px 8px; border-radius: 99px;
+            background: linear-gradient(90deg, var(--primary), var(--secondary));
+            color: #fff;
+        }
+        .srv-logo-wrap {
+            width: 62px; height: 62px;
+            margin: 12px auto 10px;
+            border-radius: 16px;
+            background: linear-gradient(135deg, rgba(124,58,237,0.18), rgba(37,99,235,0.18));
+            border: 1px solid #312661;
+            display: flex; align-items: center; justify-content: center;
+            overflow: hidden;
+            box-shadow: 0 4px 14px rgba(124,58,237,0.18);
+        }
+        .srv-logo-wrap img {
+            width: 100%; height: 100%; object-fit: cover;
+        }
+        .srv-logo-wrap .icon {
+            font-size: 30px; line-height: 1;
+        }
+        .srv-name { font-size: 13.5px; font-weight: 800; margin-bottom: 6px; }
+        .srv-cta { font-size: 11px; color: #a78bfa; font-weight: 700; margin-top: auto; }
+
+        .empty {
+            grid-column: 1 / -1;
+            text-align: center;
+            padding: 40px 16px;
+            color: var(--text-muted);
+            font-size: 13px;
+            background: var(--card-bg);
+            border: 1px solid var(--card-border);
+            border-radius: 16px;
+        }
+
         .bottom-nav {
             position: fixed; bottom: 0; left: 50%; transform: translateX(-50%);
-            width: 100%; max-width: 480px; background: rgba(19,17,38,0.96);
-            border-top: 1px solid #241f46; display: grid; grid-template-columns: repeat(5, 1fr); padding: 8px 4px 10px;
+            width: 100%; max-width: 480px;
+            background: rgba(19, 17, 38, 0.96);
+            border-top: 1px solid var(--card-border);
+            display: grid; grid-template-columns: repeat(5, 1fr);
+            padding: 8px 4px 10px;
+            z-index: 30;
         }
-        .nav-item { display: flex; flex-direction: column; align-items: center; text-decoration: none; color: #94a3b8; font-size: 10px; gap: 3px; }
+        .nav-item {
+            display: flex; flex-direction: column; align-items: center;
+            text-decoration: none; color: var(--text-muted);
+            font-size: 10px; gap: 3px;
+        }
         .nav-item.active { color: #a855f7; font-weight: 700; }
         .nav-item .nav-icon { font-size: 18px; }
     </style>
 </head>
 <body>
     <header>
-        <a href="{{ url_for('home') }}" class="back-btn">→ الرئيسية</a>
+        <a href="{{ url_for('home') }}" class="back-btn" title="رجوع">→</a>
         <h1>{{ category.icon }} {{ category.name }}</h1>
-        <span style="width:45px;"></span>
+        <div class="spacer"></div>
     </header>
 
-    <div class="grid">
+    <section class="services">
         {% if services %}
             {% for s in services %}
-            <a href="{{ url_for('service_view', srv_id=s.id) }}" class="card">
-                {% if s.badge %}<span class="badge">{{ s.badge }}</span>{% endif %}
-                <span class="icon">{{ s.icon }}</span>
-                <span class="name">{{ s.name }}</span>
-                <span class="sub">عرض الباقات ‹</span>
+            <a href="{{ url_for('service_view', srv_id=s.id) }}" class="srv-card">
+                {% if s.badge %}
+                <span class="srv-badge">{{ s.badge }}</span>
+                {% endif %}
+                <div class="srv-logo-wrap">
+                    {% if s.logo %}
+                    <img src="{{ url_for('static', filename='logos/' + s.logo) }}" alt="{{ s.name }}">
+                    {% else %}
+                    <span class="icon">{{ s.icon }}</span>
+                    {% endif %}
+                </div>
+                <div class="srv-name">{{ s.name }}</div>
+                <div class="srv-cta">عرض الباقات ›</div>
             </a>
             {% endfor %}
         {% else %}
-            <p style="grid-column: span 2; text-align: center; color: #94a3b8; font-size: 13px; padding: 30px 0;">
-                لا توجد خدمات مضافة في هذا القسم بعد
-            </p>
+            <div class="empty">لا توجد خدمات في هذا القسم حالياً</div>
         {% endif %}
-    </div>
+    </section>
 
     <nav class="bottom-nav">
         <a href="{{ url_for('home') }}" class="nav-item"><span class="nav-icon">🏠</span><span>الرئيسية</span></a>
         <a href="{{ url_for('home') }}#services" class="nav-item active"><span class="nav-icon">▦</span><span>المتجر</span></a>
         <a href="{{ url_for('my_orders') }}" class="nav-item"><span class="nav-icon">📋</span><span>طلباتي</span></a>
         <a href="{{ url_for('wallet') }}" class="nav-item"><span class="nav-icon">👛</span><span>محفظتي</span></a>
-        <a href="{{ url_for('account') }}" class="nav-item"><span class="nav-icon">👤</span><span>حسابي</span></a>
+        <a href="{{ url_for('account') if user else url_for('login') }}" class="nav-item"><span class="nav-icon">👤</span><span>حسابي</span></a>
     </nav>
 </body>
 </html>
