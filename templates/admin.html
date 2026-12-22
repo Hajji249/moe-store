@@ -72,6 +72,12 @@
         .inline-bal input { margin-bottom: 0; }
         .inline-bal select { margin-bottom: 0; width: 110px; flex-shrink: 0; }
         .ltr { direction: ltr; unicode-bidi: isolate; display: inline-block; }
+        .srv-thumb {
+            width: 34px; height: 34px; border-radius: 9px; object-fit: cover;
+            border: 1px solid #312661; vertical-align: middle; margin-left: 6px;
+        }
+        .srv-info { display: flex; align-items: center; }
+        .field-label { display: block; font-size: 11px; color: #94a3b8; margin-bottom: 4px; }
     </style>
 </head>
 <body>
@@ -216,17 +222,19 @@
         </div>
     </div>
 
-    <!-- 3. الألعاب والخدمات (مع التعديل والنقل) -->
+    <!-- 3. الألعاب والخدمات (مع رفع الشعار والتعديل والنقل) -->
     <div id="tab-services" class="tab-pane {{ 'active' if active_tab == 'services' else '' }}">
         <div class="box">
             <h2>إضافة لعبة / خدمة جديدة</h2>
-            <form method="POST" action="{{ url_for('admin_add_service') }}">
+            <form method="POST" action="{{ url_for('admin_add_service') }}" enctype="multipart/form-data">
                 <select name="category_id" required>
                     {% for c in categories %}<option value="{{ c.id }}">{{ c.icon }} {{ c.name }}</option>{% endfor %}
                 </select>
                 <input type="text" name="name" placeholder="اسم اللعبة/الخدمة (مثال: ببجي موبايل)" required>
                 <input type="text" name="badge" placeholder="وسم اختياري (مثال: الأكثر طلباً)">
-                <input type="text" name="icon" placeholder="إيموجي الأيقونة (مثال: 🔥)" value="🔥">
+                <input type="text" name="icon" placeholder="إيموجي احتياطي (مثال: 🔥)" value="🔥">
+                <label class="field-label">شعار اللعبة/الخدمة (اختياري: PNG / JPG / WEBP / SVG)</label>
+                <input type="file" name="logo" accept="image/*">
                 <button type="submit" class="btn btn-add">+ إضافة لعبة / خدمة</button>
             </form>
         </div>
@@ -235,9 +243,16 @@
             {% for s in services %}
             <div class="item">
                 <div class="row">
-                    <div>
-                        {{ s.icon }} <b>{{ s.name }}</b>
-                        <div style="font-size:10.5px; color:#94a3b8;">القسم: {{ s.category_name }} {% if s.badge %}• {{ s.badge }}{% endif %}</div>
+                    <div class="srv-info">
+                        {% if s.logo %}
+                        <img class="srv-thumb" src="{{ url_for('static', filename='logos/' + s.logo) }}" alt="{{ s.name }}">
+                        {% else %}
+                        <span style="font-size:20px; margin-left:6px;">{{ s.icon }}</span>
+                        {% endif %}
+                        <div>
+                            <b>{{ s.name }}</b>
+                            <div style="font-size:10.5px; color:#94a3b8;">القسم: {{ s.category_name }} {% if s.badge %}• {{ s.badge }}{% endif %}</div>
+                        </div>
                     </div>
                     <div class="actions" style="margin-top:0;">
                         <button type="button" class="btn btn-edit" onclick="toggleEdit('srv-{{ s.id }}')">✎ تعديل / نقل</button>
@@ -246,7 +261,7 @@
                         </form>
                     </div>
                 </div>
-                <form id="srv-{{ s.id }}" class="edit-form" method="POST" action="{{ url_for('admin_edit_service', sid=s.id) }}">
+                <form id="srv-{{ s.id }}" class="edit-form" method="POST" action="{{ url_for('admin_edit_service', sid=s.id) }}" enctype="multipart/form-data">
                     <label>نقل إلى قسم</label>
                     <select name="category_id" required>
                         {% for c in categories %}
@@ -257,8 +272,10 @@
                     <input type="text" name="name" value="{{ s.name }}" required>
                     <label>الوسم (اختياري)</label>
                     <input type="text" name="badge" value="{{ s.badge or '' }}">
-                    <label>الأيقونة</label>
+                    <label>الأيقونة الاحتياطية</label>
                     <input type="text" name="icon" value="{{ s.icon }}">
+                    <label>تغيير / رفع شعار جديد (اختياري)</label>
+                    <input type="file" name="logo" accept="image/*">
                     <button type="submit" class="btn btn-save">حفظ التعديل / النقل</button>
                 </form>
             </div>
