@@ -92,19 +92,57 @@
     {% endwith %}
 
     <div class="stats">
-        <div class="stat"><b>{{ transactions|selectattr('status','equalto','قيد المراجعة')|list|length }}</b><span>معلّق</span></div>
-        <div class="stat"><b>{{ categories|length }}</b><span>أقسام</span></div>
+        <div class="stat"><b>{{ orders|selectattr('status','equalto','قيد التنفيذ')|list|length }}</b><span>طلبات معلقة</span></div>
+        <div class="stat"><b>{{ transactions|selectattr('status','equalto','قيد المراجعة')|list|length }}</b><span>شحن معلق</span></div>
         <div class="stat"><b>{{ services|length }}</b><span>خدمات</span></div>
         <div class="stat"><b>{{ packages|length }}</b><span>باقات</span></div>
     </div>
 
     <div class="tabs">
+        <button class="tab-btn {{ 'active' if active_tab == 'product_orders' else '' }}" onclick="openTab('product_orders', this)">طلبات المنتجات</button>
         <button class="tab-btn {{ 'active' if active_tab == 'orders' else '' }}" onclick="openTab('orders', this)">طلبات الشحن</button>
         <button class="tab-btn {{ 'active' if active_tab == 'categories' else '' }}" onclick="openTab('categories', this)">الأقسام</button>
         <button class="tab-btn {{ 'active' if active_tab == 'services' else '' }}" onclick="openTab('services', this)">الخدمات/الألعاب</button>
         <button class="tab-btn {{ 'active' if active_tab == 'packages' else '' }}" onclick="openTab('packages', this)">الباقات</button>
         <button class="tab-btn {{ 'active' if active_tab == 'users' else '' }}" onclick="openTab('users', this)">المستخدمين</button>
         <button class="tab-btn {{ 'active' if active_tab == 'payments' else '' }}" onclick="openTab('payments', this)">طرق الدفع</button>
+    </div>
+
+    <!-- 0. طلبات شراء المنتجات (المخصومة من المحفظة) -->
+    <div id="tab-product_orders" class="tab-pane {{ 'active' if active_tab == 'product_orders' else '' }}">
+        <div class="box">
+            <h2>طلبات المنتجات ({{ orders|length }})</h2>
+            {% if orders %}
+                {% for o in orders %}
+                <div class="item">
+                    <div class="row">
+                        <div>
+                            <b>#{{ o.id }} — {{ o.service_name }} ({{ o.package_name }})</b>
+                            <div style="font-size:11px; color:#94a3b8;">العميل: {{ o.full_name }} • <span class="ltr">{{ o.phone }}</span></div>
+                            <div style="font-size:11.5px; color:#e2e8f0; margin-top:2px;">
+                                الآيدي / الحساب: <b class="ltr">{{ o.target_info }}</b>
+                                <button type="button" class="btn btn-edit" style="padding:2px 7px; font-size:10px;" onclick="navigator.clipboard.writeText('{{ o.target_info }}')">نسخ</button>
+                            </div>
+                            <div style="color:#a78bfa; font-weight:700; margin-top:2px;"><span class="ltr">{{ "{:,}".format(o.price_amount) }} SDG</span></div>
+                        </div>
+                        <span class="badge {{ 'ok' if o.status == 'مكتمل' else ('no' if 'مرفوض' in o.status else '') }}">{{ o.status }}</span>
+                    </div>
+                    {% if o.status == 'قيد التنفيذ' %}
+                    <div class="actions">
+                        <form method="POST" action="{{ url_for('admin_order_action', order_id=o.id, action='complete') }}">
+                            <button type="submit" class="btn btn-approve">✔ تم التنفيذ</button>
+                        </form>
+                        <form method="POST" action="{{ url_for('admin_order_action', order_id=o.id, action='refund') }}" onsubmit="return confirm('رفض الطلب وإرجاع المبلغ لمحفظة العميل؟')">
+                            <button type="submit" class="btn btn-reject">✖ رفض واسترداد</button>
+                        </form>
+                    </div>
+                    {% endif %}
+                </div>
+                {% endfor %}
+            {% else %}
+                <p style="font-size:12px; color:#94a3b8; text-align:center;">لا توجد طلبات منتجات بعد</p>
+            {% endif %}
+        </div>
     </div>
 
     <!-- 1. طلبات شحن المحفظة -->
