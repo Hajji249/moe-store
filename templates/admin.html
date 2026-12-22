@@ -104,6 +104,7 @@
         <button class="tab-btn {{ 'active' if active_tab == 'services' else '' }}" onclick="openTab('services', this)">الخدمات/الألعاب</button>
         <button class="tab-btn {{ 'active' if active_tab == 'packages' else '' }}" onclick="openTab('packages', this)">الباقات</button>
         <button class="tab-btn {{ 'active' if active_tab == 'users' else '' }}" onclick="openTab('users', this)">المستخدمين</button>
+        <button class="tab-btn {{ 'active' if active_tab == 'payments' else '' }}" onclick="openTab('payments', this)">طرق الدفع</button>
     </div>
 
     <!-- 1. طلبات شحن المحفظة -->
@@ -297,6 +298,59 @@
                         <option value="sub">- خصم</option>
                     </select>
                     <button type="submit" class="btn btn-approve">تنفيذ</button>
+                </form>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+
+    <!-- 6. إدارة طرق الدفع اليدوية -->
+    <div id="tab-payments" class="tab-pane {{ 'active' if active_tab == 'payments' else '' }}">
+        <div class="box">
+            <h2>إضافة طريقة دفع يدوية</h2>
+            <form method="POST" action="{{ url_for('admin_add_payment') }}">
+                <input type="text" name="name" placeholder="الاسم (مثال: بنكك Bankak)" required>
+                <input type="text" name="account_name" placeholder="اسم صاحب الحساب" required>
+                <input type="text" name="account_number" placeholder="رقم الحساب / المحفظة" required>
+                <input type="number" name="min_amount" value="500" placeholder="الحد الأدنى للإيداع (SDG)" required>
+                <input type="text" name="instructions" placeholder="تعليمات للعميل (اختياري)">
+                <button type="submit" class="btn btn-add">+ إضافة طريقة دفع</button>
+            </form>
+        </div>
+        <div class="box">
+            <h2>طرق الدفع الحالية ({{ payment_methods|length }})</h2>
+            {% for m in payment_methods %}
+            <div class="item">
+                <div class="row">
+                    <div>
+                        <b>{{ m.name }}</b>
+                        <span class="badge {{ 'ok' if m.is_active else 'no' }}">{{ 'مفعّلة' if m.is_active else 'معطّلة' }}</span>
+                        <div style="font-size:11px; color:#94a3b8;">{{ m.account_name }} • <span class="ltr">{{ m.account_number }}</span></div>
+                    </div>
+                    <div class="actions" style="margin-top:0;">
+                        <button type="button" class="btn btn-edit" onclick="toggleEdit('pay-{{ m.id }}')">✎ تعديل</button>
+                        <form method="POST" action="{{ url_for('admin_delete_payment', mid=m.id) }}" onsubmit="return confirm('حذف طريقة الدفع؟')">
+                            <button type="submit" class="btn btn-reject">حذف</button>
+                        </form>
+                    </div>
+                </div>
+                <form id="pay-{{ m.id }}" class="edit-form" method="POST" action="{{ url_for('admin_edit_payment', mid=m.id) }}">
+                    <label>الاسم</label>
+                    <input type="text" name="name" value="{{ m.name }}" required>
+                    <label>اسم صاحب الحساب</label>
+                    <input type="text" name="account_name" value="{{ m.account_name }}" required>
+                    <label>رقم الحساب / المحفظة</label>
+                    <input type="text" name="account_number" value="{{ m.account_number }}" required>
+                    <label>الحد الأدنى للإيداع (SDG)</label>
+                    <input type="number" name="min_amount" value="{{ m.min_amount }}" required>
+                    <label>تعليمات للعميل</label>
+                    <input type="text" name="instructions" value="{{ m.instructions or '' }}">
+                    <label>الحالة</label>
+                    <select name="is_active">
+                        <option value="1" {{ 'selected' if m.is_active else '' }}>مفعّلة</option>
+                        <option value="0" {{ 'selected' if not m.is_active else '' }}>معطّلة</option>
+                    </select>
+                    <button type="submit" class="btn btn-save">حفظ التعديل</button>
                 </form>
             </div>
             {% endfor %}
