@@ -231,8 +231,24 @@
         </div>
     </div>
 
-    <!-- 3. الألعاب والخدمات (مع رفع الشعار والإظهار والإخفاء والتعديل والنقل) -->
+    <!-- 3. الألعاب والخدمات (مع إعدادات الرصيد + رفع الشعار + الإظهار والإخفاء) -->
     <div id="tab-services" class="tab-pane {{ 'active' if active_tab == 'services' else '' }}">
+        <div class="box">
+            <h2>إعدادات رصيد كل الشبكات (زين • سوداني • MTN)</h2>
+            <form method="POST" action="{{ url_for('admin_airtime_settings') }}">
+                <label class="field-label">حالة الخدمة في المتجر</label>
+                <select name="airtime_active">
+                    <option value="1" {{ 'selected' if airtime_settings.active else '' }}>ظاهرة ومفعّلة</option>
+                    <option value="0" {{ 'selected' if not airtime_settings.active else '' }}>مخفية مؤقتاً</option>
+                </select>
+                <label class="field-label">الحد الأدنى للشحن (SDG)</label>
+                <input type="number" name="airtime_min" value="{{ airtime_settings.min }}" required>
+                <label class="field-label">الحد الأعلى للشحن (SDG)</label>
+                <input type="number" name="airtime_max" value="{{ airtime_settings.max }}" required>
+                <button type="submit" class="btn btn-save">حفظ إعدادات الرصيد</button>
+            </form>
+        </div>
+
         <div class="box">
             <h2>إضافة لعبة / خدمة جديدة</h2>
             <form method="POST" action="{{ url_for('admin_add_service') }}" enctype="multipart/form-data">
