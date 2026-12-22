@@ -3,6 +3,7 @@ from werkzeug.security import generate_password_hash, check_password_hash
 from werkzeug.utils import secure_filename
 import sqlite3
 import os
+import re
 import time
 from functools import wraps
 
@@ -21,6 +22,12 @@ app.config["MAX_CONTENT_LENGTH"] = 5 * 1024 * 1024
 
 def allowed_file(filename):
     return "." in filename and filename.rsplit(".", 1)[1].lower() in ALLOWED_EXTENSIONS
+
+
+def parse_price(price_text):
+    """استخراج القيمة الرقمية الصحيحة من نص السعر مثل '1,200 SDG' -> 1200"""
+    digits = re.sub(r"[^\d]", "", str(price_text or ""))
+    return int(digits) if digits else 0
 
 
 def get_db():
@@ -63,7 +70,6 @@ def init_db():
         )
     """)
 
-    # جدول طرق الدفع اليدوية
     c.execute("""
         CREATE TABLE IF NOT EXISTS payment_methods (
             id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -110,7 +116,22 @@ def init_db():
     if "receipt" not in tx_cols:
         c.execute("ALTER TABLE wallet_transactions ADD COLUMN receipt TEXT")
 
-    # إضافة طرق دفع افتراضية إذا كان الجدول فارغاً (عدّل الأرقام من لوحة التحكم)
+    # جدول طلبات الشراء المباشرة من المحفظة
+    c.execute("""
+        CREATE TABLE IF NOT EXISTS orders (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            user_id INTEGER NOT NULL,
+            service_name TEXT NOT NULL,
+            package_name TEXT NOT NULL,
+            price_amount INTEGER NOT NULL,
+            target_info TEXT NOT NULL,
+            status TEXT DEFAULT 'قيد التنفيذ',
+            admin_note TEXT,
+            created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+            FOREIGN KEY (user_id) REFERENCES users (id)
+        )
+    """)
+
     if c.execute("SELECT COUNT(*) FROM payment_methods").fetchone()[0] == 0:
         default_methods = [
             ("بنكك (Bankak)", "محمد الحاج بدوي", "0000000", "قم بالتحويل ثم ارفع صورة الإشعار وأدخل رقم العملية.", 500, 1),
@@ -246,6 +267,75 @@ def service_view(srv_id):
     packages = conn.execute("SELECT * FROM packages WHERE service_id = ?", (srv_id,)).fetchall()
     conn.close()
     return render_template("service.html", service=service, packages=packages, user=get_current_user())
+
+
+# ========================
+# الطلبات المباشرة (خصم من المحفظة)
+# ========================
+@app.route("/order/create/<int:pkg_id>", methods=["POST"])
+@login_required
+def create_order(pkg_id):
+    init_db()
+    target_info = request.form.get("target_info", "").strip()
+    if not target_info:
+        flash("يرجى إدخال معرف اللاعب (ID) أو الحساب المطلوب للشحن", "error")
+        return redirect(request.referrer or url_for("home"))
+
+    conn = get_db()
+    pkg = conn.execute("""
+        SELECT p.*, s.name AS service_name
+        FROM packages p
+        JOIN services s ON p.service_id = s.id
+        WHERE p.id = ?
+    """, (pkg_id,)).fetchone()
+
+    if not pkg:
+        conn.close()
+        flash("الباقة غير موجودة", "error")
+        return redirect(url_for("home"))
+
+    user = conn.execute("SELECT * FROM users WHERE id = ?", (session["user_id"],)).fetchone()
+    amount = parse_price(pkg["price"])
+
+    if amount <= 0:
+        conn.close()
+        flash("سعر هذه الباقة غير محدد رقمياً، يرجى مراجعة الإدارة", "error")
+        return redirect(url_for("service_view", srv_id=pkg["service_id"]))
+
+    if user["wallet_balance"] < amount:
+        conn.close()
+        flash(f"رصيدك غير كافٍ! المطلوب {amount:,} SDG ورصيدك الحالي {user['wallet_balance']:,} SDG. قم بشحن محفظتك أولاً.", "error")
+        return redirect(url_for("wallet"))
+
+    # خصم المبلغ وإنشاء الطلب وتسجيل الحركة في المحفظة
+    conn.execute("UPDATE users SET wallet_balance = wallet_balance - ? WHERE id = ?", (amount, user["id"]))
+    cur = conn.execute(
+        "INSERT INTO orders (user_id, service_name, package_name, price_amount, target_info, status) VALUES (?, ?, ?, ?, ?, 'قيد التنفيذ')",
+        (user["id"], pkg["service_name"], pkg["name"], amount, target_info),
+    )
+    order_id = cur.lastrowid
+    conn.execute(
+        "INSERT INTO wallet_transactions (user_id, tx_type, amount, note, status) VALUES (?, 'purchase', ?, ?, 'مكتمل')",
+        (user["id"], -amount, f"شراء طلب #{order_id}: {pkg['service_name']} - {pkg['name']}"),
+    )
+    conn.commit()
+    conn.close()
+
+    flash(f"تم تأكيد الطلب #{order_id} وخصم {amount:,} SDG من محفظتك بنجاح!", "success")
+    return redirect(url_for("my_orders"))
+
+
+@app.route("/orders")
+@login_required
+def my_orders():
+    init_db()
+    conn = get_db()
+    orders = conn.execute(
+        "SELECT * FROM orders WHERE user_id = ? ORDER BY id DESC LIMIT 50",
+        (session["user_id"],),
+    ).fetchall()
+    conn.close()
+    return render_template("orders.html", orders=orders, user=get_current_user())
 
 
 # ========================
@@ -416,7 +506,14 @@ def admin_dashboard():
         SELECT t.*, u.full_name, u.phone
         FROM wallet_transactions t
         JOIN users u ON t.user_id = u.id
+        WHERE t.tx_type = 'deposit'
         ORDER BY t.id DESC LIMIT 50
+    """).fetchall()
+    orders = conn.execute("""
+        SELECT o.*, u.full_name, u.phone
+        FROM orders o
+        JOIN users u ON o.user_id = u.id
+        ORDER BY o.id DESC LIMIT 50
     """).fetchall()
     categories = conn.execute("SELECT * FROM categories ORDER BY id DESC").fetchall()
     services = conn.execute("""
@@ -434,10 +531,11 @@ def admin_dashboard():
     users = conn.execute("SELECT id, full_name, phone, email, wallet_balance FROM users ORDER BY id DESC").fetchall()
     payment_methods = conn.execute("SELECT * FROM payment_methods ORDER BY id ASC").fetchall()
     conn.close()
-    active_tab = request.args.get("tab", "orders")
+    active_tab = request.args.get("tab", "product_orders")
     return render_template(
         "admin.html",
         transactions=transactions,
+        orders=orders,
         categories=categories,
         services=services,
         packages=packages,
@@ -445,6 +543,28 @@ def admin_dashboard():
         payment_methods=payment_methods,
         active_tab=active_tab,
     )
+
+
+@app.route("/admin/order/<int:order_id>/<action>", methods=["POST"])
+@admin_required
+def admin_order_action(order_id, action):
+    conn = get_db()
+    order = conn.execute("SELECT * FROM orders WHERE id = ?", (order_id,)).fetchone()
+    if order and order["status"] == "قيد التنفيذ":
+        if action == "complete":
+            conn.execute("UPDATE orders SET status = 'مكتمل' WHERE id = ?", (order_id,))
+            flash(f"تم إكمال الطلب #{order_id} بنجاح", "success")
+        elif action == "refund":
+            conn.execute("UPDATE orders SET status = 'مرفوض (مُسترد)' WHERE id = ?", (order_id,))
+            conn.execute("UPDATE users SET wallet_balance = wallet_balance + ? WHERE id = ?", (order["price_amount"], order["user_id"]))
+            conn.execute(
+                "INSERT INTO wallet_transactions (user_id, tx_type, amount, note, status) VALUES (?, 'refund', ?, ?, 'مقبول')",
+                (order["user_id"], order["price_amount"], f"استرداد قيمة الطلب #{order_id}"),
+            )
+            flash(f"تم رفض الطلب #{order_id} وإرجاع {order['price_amount']:,} SDG لمحفظة العميل", "error")
+        conn.commit()
+    conn.close()
+    return redirect(url_for("admin_dashboard", tab="product_orders"))
 
 
 @app.route("/admin/tx/<int:tx_id>/<action>", methods=["POST"])
