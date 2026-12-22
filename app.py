@@ -5,12 +5,17 @@ import sqlite3
 import os
 import re
 import time
+import urllib.request
+import urllib.parse
+import json
 from functools import wraps
 
 app = Flask(__name__)
 app.secret_key = os.environ.get("SECRET_KEY", "moe-store-secret-key-2026-change-me")
 ADMIN_USERNAME = os.environ.get("ADMIN_USERNAME", "admin")
 ADMIN_PASSWORD = os.environ.get("ADMIN_PASSWORD", "admin2026")
+TELEGRAM_BOT_TOKEN = os.environ.get("TELEGRAM_BOT_TOKEN", "").strip()
+TELEGRAM_CHAT_ID = os.environ.get("TELEGRAM_CHAT_ID", "").strip()
 DB_PATH = "moe_store.db"
 
 UPLOAD_FOLDER = os.path.join("static", "receipts")
@@ -28,6 +33,25 @@ def parse_price(price_text):
     """استخراج القيمة الرقمية الصحيحة من نص السعر مثل '1,200 SDG' -> 1200"""
     digits = re.sub(r"[^\d]", "", str(price_text or ""))
     return int(digits) if digits else 0
+
+
+def send_telegram_alert(message):
+    """إرسال إشعار فوري إلى تليجرام بدون التأثير على عمل المتجر في حال تعذر الاتصال"""
+    if not TELEGRAM_BOT_TOKEN or not TELEGRAM_CHAT_ID:
+        return
+    try:
+        url = f"https://api.telegram.org/bot{TELEGRAM_BOT_TOKEN}/sendMessage"
+        payload = {
+            "chat_id": TELEGRAM_CHAT_ID,
+            "text": message,
+            "parse_mode": "HTML",
+        }
+        data = urllib.parse.urlencode(payload).encode("utf-8")
+        req = urllib.request.Request(url, data=data, method="POST")
+        with urllib.request.urlopen(req, timeout=5):
+            pass
+    except Exception:
+        pass
 
 
 def get_db():
@@ -324,6 +348,15 @@ def create_order(pkg_id):
     conn.commit()
     conn.close()
 
+    send_telegram_alert(
+        f"🛒 <b>طلب جديد #{order_id}</b>\n"
+        f"العميل: {user['full_name']} ({user['phone']})\n"
+        f"الخدمة: {pkg['service_name']}\n"
+        f"الباقة: {pkg['name']}\n"
+        f"المبلغ: {amount:,} SDG\n"
+        f"المعرف/الحساب: <code>{target_info}</code>"
+    )
+
     flash(f"تم تأكيد الطلب #{order_id} وخصم {amount:,} SDG من محفظتك بنجاح!", "success")
     return redirect(url_for("my_orders"))
 
@@ -499,6 +532,14 @@ def wallet():
                 (user["id"], amount, note, receipt_filename),
             )
             conn.commit()
+            send_telegram_alert(
+                f"💳 <b>طلب إيداع جديد</b>\n"
+                f"العميل: {user['full_name']} ({user['phone']})\n"
+                f"الطريقة: {method_name}\n"
+                f"المبلغ: {amount:,} SDG\n"
+                + (f"المرجع: <code>{ref}</code>\n" if ref else "")
+                + "📎 مرفق صورة إشعار في لوحة التحكم."
+            )
             flash("تم إرسال طلب الإيداع بنجاح! سيتم مراجعته وإضافة الرصيد لمحفظتك قريباً.", "success")
             return redirect(url_for("wallet"))
 
