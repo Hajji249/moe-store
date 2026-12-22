@@ -302,13 +302,16 @@ def create_order(pkg_id):
         flash("سعر هذه الباقة غير محدد رقمياً، يرجى مراجعة الإدارة", "error")
         return redirect(url_for("service_view", srv_id=pkg["service_id"]))
 
-    if user["wallet_balance"] < amount:
+    # خصم ذرّي آمن يمنع الضغط المزدوج أو الخصم بالسالب
+    cur = conn.execute(
+        "UPDATE users SET wallet_balance = wallet_balance - ? WHERE id = ? AND wallet_balance >= ?",
+        (amount, user["id"], amount),
+    )
+    if cur.rowcount == 0:
         conn.close()
         flash(f"رصيدك غير كافٍ! المطلوب {amount:,} SDG ورصيدك الحالي {user['wallet_balance']:,} SDG. قم بشحن محفظتك أولاً.", "error")
         return redirect(url_for("wallet"))
 
-    # خصم المبلغ وإنشاء الطلب وتسجيل الحركة في المحفظة
-    conn.execute("UPDATE users SET wallet_balance = wallet_balance - ? WHERE id = ?", (amount, user["id"]))
     cur = conn.execute(
         "INSERT INTO orders (user_id, service_name, package_name, price_amount, target_info, status) VALUES (?, ?, ?, ?, ?, 'قيد التنفيذ')",
         (user["id"], pkg["service_name"], pkg["name"], amount, target_info),
