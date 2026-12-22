@@ -7,60 +7,47 @@
     <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
     <style>
         :root {
-            --bg-dark: #090814;
-            --card-bg: #131126;
-            --card-border: #241f46;
-            --primary: #7c3aed;
-            --secondary: #2563eb;
-            --text-main: #f8fafc;
-            --text-muted: #94a3b8;
+            --bg-dark: #090814; --card-bg: #131126; --card-border: #241f46;
+            --primary: #7c3aed; --secondary: #2563eb; --text-main: #f8fafc; --text-muted: #94a3b8;
         }
         * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Cairo', sans-serif; }
-        body {
-            background: var(--bg-dark); color: var(--text-main);
-            max-width: 480px; margin: 0 auto; min-height: 100vh; padding-bottom: 90px;
+        body { background: var(--bg-dark); color: var(--text-main); max-width: 480px; margin: 0 auto; min-height: 100vh; padding-bottom: 90px; }
+        header { padding: 14px 16px; text-align: center; border-bottom: 1px solid var(--card-border); font-weight: 800; font-size: 16px; background: var(--card-bg); }
+        .alert { margin: 12px 16px 0; padding: 10px 12px; border-radius: 10px; font-size: 12px; background: rgba(239,68,68,0.15); border: 1px solid #ef4444; color: #fca5a5; }
+        .alert.success { background: rgba(34,197,94,0.15); border-color: #22c55e; color: #86efac; }
+        .profile-card {
+            margin: 16px; padding: 20px 18px; border-radius: 18px;
+            background: linear-gradient(135deg, #4c1d95 0%, #1d4ed8 100%);
+            box-shadow: 0 8px 24px rgba(124, 58, 237, 0.28); text-align: center;
         }
-        header {
-            padding: 14px 16px; text-align: center;
-            border-bottom: 1px solid var(--card-border);
-            font-weight: 800; font-size: 16px;
+        .avatar { width: 58px; height: 58px; border-radius: 50%; background: rgba(255,255,255,0.2); display: flex; align-items: center; justify-content: center; font-size: 28px; margin: 0 auto 10px; }
+        .profile-card h2 { font-size: 18px; font-weight: 800; }
+        .profile-card p { font-size: 12px; color: #e2e8f0; margin-top: 2px; direction: ltr; unicode-bidi: isolate; }
+        .bal-pill { display: inline-block; margin-top: 10px; padding: 4px 14px; border-radius: 99px; background: rgba(255,255,255,0.18); font-size: 12px; font-weight: 700; }
+        .quick-links { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 0 16px 14px; }
+        .q-btn {
+            background: var(--card-bg); border: 1px solid var(--card-border); border-radius: 14px;
+            padding: 12px; text-align: center; text-decoration: none; color: var(--text-main); font-size: 12.5px; font-weight: 700;
         }
-        .profile {
-            margin: 16px; padding: 20px; text-align: center;
-            background: var(--card-bg); border: 1px solid var(--card-border); border-radius: 18px;
+        .box { margin: 0 16px 14px; padding: 16px; background: var(--card-bg); border: 1px solid var(--card-border); border-radius: 16px; }
+        .box h3 { font-size: 14px; margin-bottom: 12px; border-right: 4px solid #7c3aed; padding-right: 8px; }
+        input {
+            width: 100%; padding: 10px 12px; margin-bottom: 8px; border-radius: 10px;
+            border: 1px solid var(--card-border); background: #0d0b1a; color: #fff; font-size: 13px; outline: none;
         }
-        .avatar {
-            width: 64px; height: 64px; margin: 0 auto 10px; border-radius: 50%;
-            background: linear-gradient(135deg, var(--primary), var(--secondary));
-            display: flex; align-items: center; justify-content: center; font-size: 28px;
+        input:focus { border-color: var(--primary); }
+        .btn { width: 100%; padding: 10px; border: none; border-radius: 10px; background: linear-gradient(90deg, var(--primary), var(--secondary)); color: #fff; font-size: 13px; font-weight: 700; cursor: pointer; }
+        .logout-btn {
+            display: block; margin: 0 16px 16px; padding: 11px; text-align: center; border-radius: 12px;
+            background: rgba(239,68,68,0.15); border: 1px solid #ef4444; color: #fca5a5;
+            font-size: 13px; font-weight: 700; text-decoration: none;
         }
-        .profile h2 { font-size: 17px; }
-        .profile p.phone-num {
-            font-size: 13px;
-            color: var(--text-muted);
-            margin-top: 4px;
-            direction: ltr;
-            unicode-bidi: isolate;
-            display: inline-block;
-        }
-        .menu { margin: 0 16px; display: flex; flex-direction: column; gap: 10px; }
-        .menu-item {
-            display: flex; justify-content: space-between; align-items: center;
-            padding: 14px 16px; background: var(--card-bg); border: 1px solid var(--card-border);
-            border-radius: 14px; color: var(--text-main); text-decoration: none; font-size: 14px; font-weight: 600;
-        }
-        .menu-item.danger { color: #fca5a5; border-color: rgba(239,68,68,0.35); }
-        .ltr-inline { direction: ltr; unicode-bidi: isolate; display: inline-block; }
         .bottom-nav {
             position: fixed; bottom: 0; left: 50%; transform: translateX(-50%);
-            width: 100%; max-width: 480px;
-            background: rgba(19, 17, 38, 0.96); border-top: 1px solid var(--card-border);
-            display: grid; grid-template-columns: repeat(5, 1fr); padding: 8px 4px 10px;
+            width: 100%; max-width: 480px; background: rgba(19, 17, 38, 0.96);
+            border-top: 1px solid var(--card-border); display: grid; grid-template-columns: repeat(5, 1fr); padding: 8px 4px 10px;
         }
-        .nav-item {
-            display: flex; flex-direction: column; align-items: center;
-            text-decoration: none; color: var(--text-muted); font-size: 10px; gap: 3px;
-        }
+        .nav-item { display: flex; flex-direction: column; align-items: center; text-decoration: none; color: var(--text-muted); font-size: 10px; gap: 3px; }
         .nav-item.active { color: #a855f7; font-weight: 700; }
         .nav-item .nav-icon { font-size: 18px; }
     </style>
@@ -68,35 +55,45 @@
 <body>
     <header>حسابي</header>
 
-    <div class="profile">
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% if messages %}
+        {% for category, msg in messages %}
+          <div class="alert {{ 'success' if category == 'success' else '' }}">{{ msg }}</div>
+        {% endfor %}
+      {% endif %}
+    {% endwith %}
+
+    <div class="profile-card">
         <div class="avatar">👤</div>
         <h2>{{ user.full_name }}</h2>
-        <p class="phone-num" dir="ltr">{{ user.phone }}</p>
+        <p>{{ user.phone if not user.phone.startswith('email_') else (user.email or '') }}</p>
+        {% if user.email and not user.phone.startswith('email_') %}
+        <p>{{ user.email }}</p>
+        {% endif %}
+        <span class="bal-pill">رصيد المحفظة: <span dir="ltr">{{ "{:,}".format(user.wallet_balance) }} SDG</span></span>
     </div>
 
-    <div class="menu">
-        <a href="{{ url_for('wallet') }}" class="menu-item">
-            <span>👛 محفظتي (<span class="ltr-inline">{{ "{:,}".format(user.wallet_balance) }} SDG</span>)</span>
-            <span>‹</span>
-        </a>
-        <a href="{{ url_for('home') }}#products" class="menu-item">
-            <span>▦ تصفح المنتجات</span>
-            <span>‹</span>
-        </a>
-        <a href="https://wa.me/249129999501" target="_blank" class="menu-item">
-            <span>💬 الدعم الفني (واتساب)</span>
-            <span>‹</span>
-        </a>
-        <a href="{{ url_for('logout') }}" class="menu-item danger">
-            <span>🚪 تسجيل الخروج</span>
-            <span>‹</span>
-        </a>
+    <div class="quick-links">
+        <a href="{{ url_for('my_orders') }}" class="q-btn">📋 طلباتي</a>
+        <a href="{{ url_for('wallet') }}" class="q-btn">👛 شحن المحفظة</a>
     </div>
+
+    <div class="box">
+        <h3>تغيير كلمة المرور</h3>
+        <form method="POST" action="{{ url_for('change_password') }}">
+            <input type="password" name="current_password" placeholder="كلمة المرور الحالية" required>
+            <input type="password" name="new_password" minlength="4" placeholder="كلمة المرور الجديدة" required>
+            <input type="password" name="confirm_password" minlength="4" placeholder="تأكيد كلمة المرور الجديدة" required>
+            <button type="submit" class="btn">حفظ كلمة المرور الجديدة</button>
+        </form>
+    </div>
+
+    <a href="{{ url_for('logout') }}" class="logout-btn">تسجيل الخروج</a>
 
     <nav class="bottom-nav">
         <a href="{{ url_for('home') }}" class="nav-item"><span class="nav-icon">🏠</span><span>الرئيسية</span></a>
-        <a href="{{ url_for('home') }}#products" class="nav-item"><span class="nav-icon">▦</span><span>المتجر</span></a>
-        <a href="{{ url_for('wallet') }}" class="nav-item"><span class="nav-icon">📋</span><span>طلباتي</span></a>
+        <a href="{{ url_for('home') }}#services" class="nav-item"><span class="nav-icon">▦</span><span>المتجر</span></a>
+        <a href="{{ url_for('my_orders') }}" class="nav-item"><span class="nav-icon">📋</span><span>طلباتي</span></a>
         <a href="{{ url_for('wallet') }}" class="nav-item"><span class="nav-icon">👛</span><span>محفظتي</span></a>
         <a href="{{ url_for('account') }}" class="nav-item active"><span class="nav-icon">👤</span><span>حسابي</span></a>
     </nav>
