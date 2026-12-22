@@ -33,7 +33,6 @@ def init_db():
     conn = get_db()
     c = conn.cursor()
 
-    # 1. الأقسام الرئيسية
     c.execute("""
         CREATE TABLE IF NOT EXISTS categories (
             id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -42,7 +41,6 @@ def init_db():
         )
     """)
 
-    # 2. الألعاب / الخدمات داخل كل قسم
     c.execute("""
         CREATE TABLE IF NOT EXISTS services (
             id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -54,7 +52,6 @@ def init_db():
         )
     """)
 
-    # 3. الباقات / عروض الشحن داخل كل لعبة أو خدمة
     c.execute("""
         CREATE TABLE IF NOT EXISTS packages (
             id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -66,7 +63,6 @@ def init_db():
         )
     """)
 
-    # جداول المستخدمين والمحفظة
     c.execute("""
         CREATE TABLE IF NOT EXISTS users (
             id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -101,7 +97,6 @@ def init_db():
     if "receipt" not in tx_cols:
         c.execute("ALTER TABLE wallet_transactions ADD COLUMN receipt TEXT")
 
-    # إضافة بيانات تجريبية منظمة إذا كانت الجداول فارغة
     if c.execute("SELECT COUNT(*) FROM categories").fetchone()[0] == 0:
         c.execute("INSERT INTO categories (name, icon) VALUES ('شحن الألعاب', '🎮')")
         cat_games = c.lastrowid
@@ -110,7 +105,6 @@ def init_db():
         c.execute("INSERT INTO categories (name, icon) VALUES ('البطاقات الرقمية', '💳')")
         cat_cards = c.lastrowid
 
-        # خدمات الألعاب
         c.execute("INSERT INTO services (category_id, name, icon, badge) VALUES (?, 'ببجي موبايل', '🔥', 'الأكثر طلباً')", (cat_games,))
         srv_pubg = c.lastrowid
         c.execute("INSERT INTO services (category_id, name, icon, badge) VALUES (?, 'فري فاير', '💎', 'شحن فوري')", (cat_games,))
@@ -118,17 +112,14 @@ def init_db():
         c.execute("INSERT INTO services (category_id, name, icon, badge) VALUES (?, 'تيك توك كوينز', '🎵', 'فوري')", (cat_games,))
         srv_tt = c.lastrowid
 
-        # خدمات الاشتراكات
         c.execute("INSERT INTO services (category_id, name, icon, badge) VALUES (?, 'ChatGPT Plus', '🤖', 'ضمان كامل')", (cat_subs,))
         srv_gpt = c.lastrowid
         c.execute("INSERT INTO services (category_id, name, icon, badge) VALUES (?, 'Gemini Pro / AI Plus', '✨', 'جديد')", (cat_subs,))
         srv_gem = c.lastrowid
 
-        # خدمات البطاقات
         c.execute("INSERT INTO services (category_id, name, icon, badge) VALUES (?, 'بطاقات جوجل بلاي', '🎁', 'فوري')", (cat_cards,))
         srv_gp = c.lastrowid
 
-        # باقات الشحن
         sample_packages = [
             (srv_pubg, "60 شدة (UC)", "1,200 SDG", "فوري"),
             (srv_pubg, "325 شدة (UC)", "6,000 SDG", "الأكثر طلباً"),
@@ -410,7 +401,16 @@ def admin_dashboard():
     """).fetchall()
     users = conn.execute("SELECT id, full_name, phone, email, wallet_balance FROM users ORDER BY id DESC").fetchall()
     conn.close()
-    return render_template("admin.html", transactions=transactions, categories=categories, services=services, packages=packages, users=users)
+    active_tab = request.args.get("tab", "orders")
+    return render_template(
+        "admin.html",
+        transactions=transactions,
+        categories=categories,
+        services=services,
+        packages=packages,
+        users=users,
+        active_tab=active_tab,
+    )
 
 
 @app.route("/admin/tx/<int:tx_id>/<action>", methods=["POST"])
@@ -428,9 +428,10 @@ def admin_tx_action(tx_id, action):
             flash("تم رفض طلب الشحن", "error")
         conn.commit()
     conn.close()
-    return redirect(url_for("admin_dashboard"))
+    return redirect(url_for("admin_dashboard", tab="orders"))
 
 
+# --- الأقسام ---
 @app.route("/admin/category/add", methods=["POST"])
 @admin_required
 def admin_add_category():
@@ -442,7 +443,21 @@ def admin_add_category():
         conn.commit()
         conn.close()
         flash("تمت إضافة القسم الرئيسي بنجاح", "success")
-    return redirect(url_for("admin_dashboard"))
+    return redirect(url_for("admin_dashboard", tab="categories"))
+
+
+@app.route("/admin/category/edit/<int:cid>", methods=["POST"])
+@admin_required
+def admin_edit_category(cid):
+    name = request.form.get("name", "").strip()
+    icon = request.form.get("icon", "📁").strip() or "📁"
+    if name:
+        conn = get_db()
+        conn.execute("UPDATE categories SET name = ?, icon = ? WHERE id = ?", (name, icon, cid))
+        conn.commit()
+        conn.close()
+        flash("تم تحديث بيانات القسم بنجاح", "success")
+    return redirect(url_for("admin_dashboard", tab="categories"))
 
 
 @app.route("/admin/category/delete/<int:cid>", methods=["POST"])
@@ -457,9 +472,10 @@ def admin_delete_category(cid):
     conn.commit()
     conn.close()
     flash("تم حذف القسم وجميع محتوياته", "success")
-    return redirect(url_for("admin_dashboard"))
+    return redirect(url_for("admin_dashboard", tab="categories"))
 
 
+# --- الألعاب والخدمات ---
 @app.route("/admin/service/add", methods=["POST"])
 @admin_required
 def admin_add_service():
@@ -473,7 +489,26 @@ def admin_add_service():
         conn.commit()
         conn.close()
         flash("تمت إضافة اللعبة/الخدمة بنجاح", "success")
-    return redirect(url_for("admin_dashboard"))
+    return redirect(url_for("admin_dashboard", tab="services"))
+
+
+@app.route("/admin/service/edit/<int:sid>", methods=["POST"])
+@admin_required
+def admin_edit_service(sid):
+    category_id = request.form.get("category_id")
+    name = request.form.get("name", "").strip()
+    icon = request.form.get("icon", "🎮").strip() or "🎮"
+    badge = request.form.get("badge", "").strip()
+    if category_id and name:
+        conn = get_db()
+        conn.execute(
+            "UPDATE services SET category_id = ?, name = ?, icon = ?, badge = ? WHERE id = ?",
+            (category_id, name, icon, badge, sid),
+        )
+        conn.commit()
+        conn.close()
+        flash("تم تعديل ونقل الخدمة بنجاح", "success")
+    return redirect(url_for("admin_dashboard", tab="services"))
 
 
 @app.route("/admin/service/delete/<int:sid>", methods=["POST"])
@@ -485,9 +520,10 @@ def admin_delete_service(sid):
     conn.commit()
     conn.close()
     flash("تم حذف اللعبة/الخدمة وباقاتها", "success")
-    return redirect(url_for("admin_dashboard"))
+    return redirect(url_for("admin_dashboard", tab="services"))
 
 
+# --- الباقات وعروض الشحن ---
 @app.route("/admin/package/add", methods=["POST"])
 @admin_required
 def admin_add_package():
@@ -501,7 +537,26 @@ def admin_add_package():
         conn.commit()
         conn.close()
         flash("تمت إضافة الباقة بنجاح", "success")
-    return redirect(url_for("admin_dashboard"))
+    return redirect(url_for("admin_dashboard", tab="packages"))
+
+
+@app.route("/admin/package/edit/<int:pid>", methods=["POST"])
+@admin_required
+def admin_edit_package(pid):
+    service_id = request.form.get("service_id")
+    name = request.form.get("name", "").strip()
+    price = request.form.get("price", "").strip()
+    badge = request.form.get("badge", "").strip()
+    if service_id and name and price:
+        conn = get_db()
+        conn.execute(
+            "UPDATE packages SET service_id = ?, name = ?, price = ?, badge = ? WHERE id = ?",
+            (service_id, name, price, badge, pid),
+        )
+        conn.commit()
+        conn.close()
+        flash("تم تعديل ونقل الباقة بنجاح", "success")
+    return redirect(url_for("admin_dashboard", tab="packages"))
 
 
 @app.route("/admin/package/delete/<int:pid>", methods=["POST"])
@@ -512,7 +567,29 @@ def admin_delete_package(pid):
     conn.commit()
     conn.close()
     flash("تم حذف الباقة", "success")
-    return redirect(url_for("admin_dashboard"))
+    return redirect(url_for("admin_dashboard", tab="packages"))
+
+
+# --- تعديل رصيد المستخدمين يدوياً ---
+@app.route("/admin/user/balance/<int:uid>", methods=["POST"])
+@admin_required
+def admin_user_balance(uid):
+    try:
+        amount = int(request.form.get("amount", "0"))
+    except ValueError:
+        amount = 0
+    op = request.form.get("op", "add")
+    if amount > 0:
+        conn = get_db()
+        if op == "add":
+            conn.execute("UPDATE users SET wallet_balance = wallet_balance + ? WHERE id = ?", (amount, uid))
+            flash(f"تمت إضافة {amount:,} SDG إلى رصيد المستخدم", "success")
+        elif op == "sub":
+            conn.execute("UPDATE users SET wallet_balance = MAX(0, wallet_balance - ?) WHERE id = ?", (amount, uid))
+            flash(f"تم خصم {amount:,} SDG من رصيد المستخدم", "success")
+        conn.commit()
+        conn.close()
+    return redirect(url_for("admin_dashboard", tab="users"))
 
 
 if __name__ == "__main__":
