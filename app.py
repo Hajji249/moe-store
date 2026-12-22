@@ -423,6 +423,37 @@ def account():
     return render_template("account.html", user=get_current_user())
 
 
+@app.route("/account/password", methods=["POST"])
+@login_required
+def change_password():
+    current_pw = request.form.get("current_password", "")
+    new_pw = request.form.get("new_password", "").strip()
+    confirm_pw = request.form.get("confirm_password", "").strip()
+
+    user = get_current_user()
+    if not check_password_hash(user["password_hash"], current_pw):
+        flash("كلمة المرور الحالية غير صحيحة", "error")
+        return redirect(url_for("account"))
+
+    if len(new_pw) < 4:
+        flash("كلمة المرور الجديدة يجب أن تكون 4 أحرف على الأقل", "error")
+        return redirect(url_for("account"))
+
+    if new_pw != confirm_pw:
+        flash("كلمة المرور الجديدة وتأكيدها غير متطابقتين", "error")
+        return redirect(url_for("account"))
+
+    conn = get_db()
+    conn.execute(
+        "UPDATE users SET password_hash = ? WHERE id = ?",
+        (generate_password_hash(new_pw), user["id"]),
+    )
+    conn.commit()
+    conn.close()
+    flash("تم تغيير كلمة المرور بنجاح!", "success")
+    return redirect(url_for("account"))
+
+
 @app.route("/wallet", methods=["GET", "POST"])
 @login_required
 def wallet():
@@ -805,6 +836,25 @@ def admin_user_balance(uid):
             flash(f"تم خصم {amount:,} SDG من رصيد المستخدم", "success")
         conn.commit()
         conn.close()
+    return redirect(url_for("admin_dashboard", tab="users"))
+
+
+# --- إعادة تعيين كلمة مرور مستخدم من لوحة التحكم ---
+@app.route("/admin/user/password/<int:uid>", methods=["POST"])
+@admin_required
+def admin_user_password(uid):
+    new_pw = request.form.get("new_password", "").strip()
+    if len(new_pw) < 4:
+        flash("كلمة المرور الجديدة يجب أن تكون 4 أحرف على الأقل", "error")
+        return redirect(url_for("admin_dashboard", tab="users"))
+    conn = get_db()
+    conn.execute(
+        "UPDATE users SET password_hash = ? WHERE id = ?",
+        (generate_password_hash(new_pw), uid),
+    )
+    conn.commit()
+    conn.close()
+    flash("تم تحديث كلمة مرور المستخدم بنجاح", "success")
     return redirect(url_for("admin_dashboard", tab="users"))
 
 
