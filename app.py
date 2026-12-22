@@ -77,9 +77,14 @@ def init_db():
         CREATE TABLE IF NOT EXISTS categories (
             id INTEGER PRIMARY KEY AUTOINCREMENT,
             name TEXT NOT NULL,
-            icon TEXT DEFAULT '📁'
+            icon TEXT DEFAULT '📁',
+            is_active INTEGER DEFAULT 1
         )
     """)
+
+    cat_cols = [row["name"] for row in c.execute("PRAGMA table_info(categories)").fetchall()]
+    if "is_active" not in cat_cols:
+        c.execute("ALTER TABLE categories ADD COLUMN is_active INTEGER DEFAULT 1")
 
     c.execute("""
         CREATE TABLE IF NOT EXISTS services (
@@ -89,6 +94,7 @@ def init_db():
             icon TEXT DEFAULT '🎮',
             badge TEXT,
             logo TEXT,
+            is_active INTEGER DEFAULT 1,
             FOREIGN KEY (category_id) REFERENCES categories (id)
         )
     """)
@@ -96,6 +102,8 @@ def init_db():
     srv_cols = [row["name"] for row in c.execute("PRAGMA table_info(services)").fetchall()]
     if "logo" not in srv_cols:
         c.execute("ALTER TABLE services ADD COLUMN logo TEXT")
+    if "is_active" not in srv_cols:
+        c.execute("ALTER TABLE services ADD COLUMN is_active INTEGER DEFAULT 1")
 
     c.execute("""
         CREATE TABLE IF NOT EXISTS packages (
@@ -183,26 +191,26 @@ def init_db():
         )
 
     if c.execute("SELECT COUNT(*) FROM categories").fetchone()[0] == 0:
-        c.execute("INSERT INTO categories (name, icon) VALUES ('شحن الألعاب', '🎮')")
+        c.execute("INSERT INTO categories (name, icon, is_active) VALUES ('شحن الألعاب', '🎮', 1)")
         cat_games = c.lastrowid
-        c.execute("INSERT INTO categories (name, icon) VALUES ('الاشتراكات الرقمية', '🤖')")
+        c.execute("INSERT INTO categories (name, icon, is_active) VALUES ('الاشتراكات الرقمية', '🤖', 1)")
         cat_subs = c.lastrowid
-        c.execute("INSERT INTO categories (name, icon) VALUES ('البطاقات الرقمية', '💳')")
+        c.execute("INSERT INTO categories (name, icon, is_active) VALUES ('البطاقات الرقمية', '💳', 1)")
         cat_cards = c.lastrowid
 
-        c.execute("INSERT INTO services (category_id, name, icon, badge) VALUES (?, 'ببجي موبايل', '🔥', 'الأكثر طلباً')", (cat_games,))
+        c.execute("INSERT INTO services (category_id, name, icon, badge, is_active) VALUES (?, 'ببجي موبايل', '🔥', 'الأكثر طلباً', 1)", (cat_games,))
         srv_pubg = c.lastrowid
-        c.execute("INSERT INTO services (category_id, name, icon, badge) VALUES (?, 'فري فاير', '💎', 'شحن فوري')", (cat_games,))
+        c.execute("INSERT INTO services (category_id, name, icon, badge, is_active) VALUES (?, 'فري فاير', '💎', 'شحن فوري', 1)", (cat_games,))
         srv_ff = c.lastrowid
-        c.execute("INSERT INTO services (category_id, name, icon, badge) VALUES (?, 'تيك توك كوينز', '🎵', 'فوري')", (cat_games,))
+        c.execute("INSERT INTO services (category_id, name, icon, badge, is_active) VALUES (?, 'تيك توك كوينز', '🎵', 'فوري', 1)", (cat_games,))
         srv_tt = c.lastrowid
 
-        c.execute("INSERT INTO services (category_id, name, icon, badge) VALUES (?, 'ChatGPT Plus', '🤖', 'ضمان كامل')", (cat_subs,))
+        c.execute("INSERT INTO services (category_id, name, icon, badge, is_active) VALUES (?, 'ChatGPT Plus', '🤖', 'ضمان كامل', 1)", (cat_subs,))
         srv_gpt = c.lastrowid
-        c.execute("INSERT INTO services (category_id, name, icon, badge) VALUES (?, 'Gemini Pro / AI Plus', '✨', 'جديد')", (cat_subs,))
+        c.execute("INSERT INTO services (category_id, name, icon, badge, is_active) VALUES (?, 'Gemini Pro / AI Plus', '✨', 'جديد', 1)", (cat_subs,))
         srv_gem = c.lastrowid
 
-        c.execute("INSERT INTO services (category_id, name, icon, badge) VALUES (?, 'بطاقات جوجل بلاي', '🎁', 'فوري')", (cat_cards,))
+        c.execute("INSERT INTO services (category_id, name, icon, badge, is_active) VALUES (?, 'بطاقات جوجل بلاي', '🎁', 'فوري', 1)", (cat_cards,))
         srv_gp = c.lastrowid
 
         sample_packages = [
@@ -265,11 +273,12 @@ def get_current_user():
 def home():
     init_db()
     conn = get_db()
-    categories = conn.execute("SELECT * FROM categories").fetchall()
+    categories = conn.execute("SELECT * FROM categories WHERE is_active = 1").fetchall()
     services = conn.execute("""
         SELECT s.*, c.name AS category_name
         FROM services s
         JOIN categories c ON s.category_id = c.id
+        WHERE s.is_active = 1 AND c.is_active = 1
         ORDER BY s.id ASC
     """).fetchall()
     conn.close()
@@ -280,11 +289,11 @@ def home():
 def category_view(cat_id):
     init_db()
     conn = get_db()
-    category = conn.execute("SELECT * FROM categories WHERE id = ?", (cat_id,)).fetchone()
+    category = conn.execute("SELECT * FROM categories WHERE id = ? AND is_active = 1", (cat_id,)).fetchone()
     if not category:
         conn.close()
         return redirect(url_for("home"))
-    services = conn.execute("SELECT * FROM services WHERE category_id = ?", (cat_id,)).fetchall()
+    services = conn.execute("SELECT * FROM services WHERE category_id = ? AND is_active = 1", (cat_id,)).fetchall()
     conn.close()
     return render_template("category.html", category=category, services=services, user=get_current_user())
 
@@ -733,7 +742,7 @@ def admin_delete_payment(mid):
     return redirect(url_for("admin_dashboard", tab="payments"))
 
 
-# --- الأقسام ---
+# --- الأقسام (مع الإظهار والإخفاء) ---
 @app.route("/admin/category/add", methods=["POST"])
 @admin_required
 def admin_add_category():
@@ -741,7 +750,7 @@ def admin_add_category():
     icon = request.form.get("icon", "📁").strip() or "📁"
     if name:
         conn = get_db()
-        conn.execute("INSERT INTO categories (name, icon) VALUES (?, ?)", (name, icon))
+        conn.execute("INSERT INTO categories (name, icon, is_active) VALUES (?, ?, 1)", (name, icon))
         conn.commit()
         conn.close()
         flash("تمت إضافة القسم الرئيسي بنجاح", "success")
@@ -762,6 +771,20 @@ def admin_edit_category(cid):
     return redirect(url_for("admin_dashboard", tab="categories"))
 
 
+@app.route("/admin/category/toggle/<int:cid>", methods=["POST"])
+@admin_required
+def admin_toggle_category(cid):
+    conn = get_db()
+    cat = conn.execute("SELECT is_active FROM categories WHERE id = ?", (cid,)).fetchone()
+    if cat:
+        new_status = 0 if cat["is_active"] else 1
+        conn.execute("UPDATE categories SET is_active = ? WHERE id = ?", (new_status, cid))
+        conn.commit()
+        flash("تم إظهار القسم للعملاء" if new_status else "تم إخفاء القسم مؤقتاً عن العملاء", "success")
+    conn.close()
+    return redirect(url_for("admin_dashboard", tab="categories"))
+
+
 @app.route("/admin/category/delete/<int:cid>", methods=["POST"])
 @admin_required
 def admin_delete_category(cid):
@@ -777,7 +800,7 @@ def admin_delete_category(cid):
     return redirect(url_for("admin_dashboard", tab="categories"))
 
 
-# --- الألعاب والخدمات (مع رفع الشعار) ---
+# --- الألعاب والخدمات (مع رفع الشعار والإظهار والإخفاء) ---
 @app.route("/admin/service/add", methods=["POST"])
 @admin_required
 def admin_add_service():
@@ -794,7 +817,7 @@ def admin_add_service():
     if category_id and name:
         conn = get_db()
         conn.execute(
-            "INSERT INTO services (category_id, name, icon, badge, logo) VALUES (?, ?, ?, ?, ?)",
+            "INSERT INTO services (category_id, name, icon, badge, logo, is_active) VALUES (?, ?, ?, ?, ?, 1)",
             (category_id, name, icon, badge, logo_filename),
         )
         conn.commit()
@@ -829,6 +852,20 @@ def admin_edit_service(sid):
         conn.commit()
         conn.close()
         flash("تم تعديل ونقل الخدمة بنجاح", "success")
+    return redirect(url_for("admin_dashboard", tab="services"))
+
+
+@app.route("/admin/service/toggle/<int:sid>", methods=["POST"])
+@admin_required
+def admin_toggle_service(sid):
+    conn = get_db()
+    srv = conn.execute("SELECT is_active FROM services WHERE id = ?", (sid,)).fetchone()
+    if srv:
+        new_status = 0 if srv["is_active"] else 1
+        conn.execute("UPDATE services SET is_active = ? WHERE id = ?", (new_status, sid))
+        conn.commit()
+        flash("تم إظهار الخدمة للعملاء" if new_status else "تم إخفاء الخدمة مؤقتاً عن العملاء", "success")
+    conn.close()
     return redirect(url_for("admin_dashboard", tab="services"))
 
 
