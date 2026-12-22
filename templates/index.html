@@ -212,6 +212,17 @@
     <div class="section-title" id="services">الألعاب والخدمات 🔥</div>
 
     <section class="services">
+        <!-- بطاقة شحن الرصيد المفتوح (زين • سوداني • MTN) -->
+        <a href="{{ url_for('airtime') }}" class="srv-card">
+            <span class="srv-badge">فوري</span>
+            <div class="srv-logo-wrap">
+                <span class="srv-icon">📱</span>
+            </div>
+            <div class="srv-name">رصيد كل الشبكات</div>
+            <div class="srv-cat">زين • سوداني • MTN</div>
+            <div class="srv-cta">شحن الآن ›</div>
+        </a>
+
         {% for s in services %}
         <a href="{{ url_for('service_view', srv_id=s.id) }}" class="srv-card">
             {% if s.badge %}
