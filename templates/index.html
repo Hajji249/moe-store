@@ -4,102 +4,279 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <title>Moe Store | أكثر من مجرد متجر</title>
-    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet">
     <style>
         :root {
-            --bg-dark: #090814;
-            --card-bg: #131126;
-            --card-border: #241f46;
+            --bg-dark: #060512;
+            --bg-glow: #120d2e;
+            --card-bg: rgba(18, 16, 42, 0.88);
+            --card-border: rgba(124, 58, 237, 0.35);
             --primary: #7c3aed;
             --secondary: #2563eb;
+            --cyan: #38bdf8;
+            --gold: #facc15;
+            --gold-dark: #eab308;
             --text-main: #f8fafc;
             --text-muted: #94a3b8;
         }
-        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Cairo', sans-serif; }
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Cairo', sans-serif; -webkit-tap-highlight-color: transparent; }
         body {
-            background: var(--bg-dark);
+            background:
+                radial-gradient(circle at 15% 10%, rgba(124, 58, 237, 0.25) 0%, transparent 42%),
+                radial-gradient(circle at 85% 20%, rgba(37, 99, 235, 0.22) 0%, transparent 45%),
+                radial-gradient(circle at 50% 80%, rgba(88, 28, 135, 0.16) 0%, transparent 50%),
+                var(--bg-dark);
             color: var(--text-main);
             max-width: 480px;
             margin: 0 auto;
             min-height: 100vh;
-            padding-bottom: 92px;
+            padding-bottom: 104px;
+            overflow-x: hidden;
         }
+
+        /* ===== الهيدر العلوي ===== */
         header {
             display: flex;
             align-items: center;
             justify-content: space-between;
-            padding: 12px 16px;
-            background: rgba(19, 17, 38, 0.92);
-            border-bottom: 1px solid var(--card-border);
+            padding: 14px 16px 10px;
             position: sticky;
             top: 0;
-            z-index: 20;
-            backdrop-filter: blur(8px);
+            z-index: 30;
+            background: rgba(6, 5, 18, 0.82);
+            backdrop-filter: blur(12px);
+            border-bottom: 1px solid rgba(124, 58, 237, 0.16);
+        }
+        .brand-wrap {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            text-decoration: none;
+        }
+        .brand-bag {
+            width: 46px;
+            height: 46px;
+            border-radius: 14px;
+            background: linear-gradient(145deg, rgba(124, 58, 237, 0.35), rgba(37, 99, 235, 0.25));
+            border: 1.5px solid rgba(168, 85, 247, 0.55);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 24px;
+            box-shadow: 0 0 18px rgba(124, 58, 237, 0.35);
+        }
+        .brand-text h1 {
+            font-size: 19px;
+            font-weight: 900;
+            letter-spacing: 0.6px;
+            line-height: 1.05;
+            direction: ltr;
+            unicode-bidi: isolate;
+            color: #fff;
+        }
+        .brand-text h1 span {
+            background: linear-gradient(90deg, #a855f7, #38bdf8);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        .brand-tagline {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 10.5px;
+            color: #cbd5e1;
+            margin-top: 2px;
+        }
+        .brand-tagline::before,
+        .brand-tagline::after {
+            content: "";
+            width: 14px;
+            height: 1px;
+            background: rgba(148, 163, 184, 0.45);
+        }
+        .header-actions {
+            display: flex;
+            align-items: center;
+            gap: 9px;
         }
         .icon-btn {
-            width: 38px; height: 38px; border-radius: 12px;
-            background: #1b1736; border: 1px solid var(--card-border);
-            display: flex; align-items: center; justify-content: center;
-            text-decoration: none; font-size: 18px; color: var(--text-main);
+            position: relative;
+            width: 40px;
+            height: 40px;
+            border-radius: 13px;
+            background: rgba(23, 21, 51, 0.9);
+            border: 1px solid rgba(99, 102, 241, 0.4);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            text-decoration: none;
+            font-size: 18px;
+            color: var(--text-main);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
         }
-        .brand { text-align: center; }
-        .brand h1 {
-            font-size: 19px; font-weight: 800; letter-spacing: 0.5px;
-            background: linear-gradient(90deg, #a855f7, #3b82f6);
-            -webkit-background-clip: text; -webkit-text-fill-color: transparent;
-            line-height: 1.1;
+        .icon-btn:active { transform: scale(0.95); }
+        .notif-dot {
+            position: absolute;
+            top: -4px;
+            left: -4px;
+            min-width: 17px;
+            height: 17px;
+            padding: 0 4px;
+            border-radius: 99px;
+            background: #ef4444;
+            color: #fff;
+            font-size: 9.5px;
+            font-weight: 800;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border: 2px solid var(--bg-dark);
         }
-        .brand p { font-size: 10.5px; color: var(--text-muted); margin-top: 2px; }
 
+        /* ===== التنبيهات ===== */
         .alert {
-            margin: 10px 16px 0; padding: 10px 12px; border-radius: 10px;
-            font-size: 12px; background: rgba(34,197,94,0.15);
-            border: 1px solid #22c55e; color: #86efac;
+            margin: 10px 16px 0;
+            padding: 10px 13px;
+            border-radius: 12px;
+            font-size: 12px;
+            background: rgba(34, 197, 94, 0.14);
+            border: 1px solid rgba(34, 197, 94, 0.6);
+            color: #86efac;
         }
-        .alert.error { background: rgba(239,68,68,0.15); border-color: #ef4444; color: #fca5a5; }
+        .alert.error {
+            background: rgba(239, 68, 68, 0.14);
+            border-color: rgba(239, 68, 68, 0.6);
+            color: #fca5a5;
+        }
 
+        /* ===== البانر الرئيسي (Hero) ===== */
         .hero {
-            margin: 14px 16px;
-            padding: 18px 16px;
-            border-radius: 18px;
-            background: linear-gradient(135deg, #4c1d95 0%, #1d4ed8 100%);
-            box-shadow: 0 8px 24px rgba(124, 58, 237, 0.25);
+            position: relative;
+            margin: 14px 16px 16px;
+            padding: 20px 18px;
+            border-radius: 22px;
+            background: linear-gradient(125deg, #5b21b6 0%, #3730a3 52%, #0284c7 100%);
+            border: 1.5px solid rgba(167, 139, 250, 0.55);
+            box-shadow: 0 10px 30px rgba(76, 29, 149, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.25);
+            overflow: hidden;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
         }
-        .hero h2 { font-size: 17px; font-weight: 800; margin-bottom: 4px; }
-        .hero p { font-size: 12px; color: #e2e8f0; opacity: 0.92; }
+        .hero::after {
+            content: "";
+            position: absolute;
+            width: 190px;
+            height: 190px;
+            left: -45px;
+            bottom: -75px;
+            border-radius: 50%;
+            background: radial-gradient(circle, rgba(56, 189, 248, 0.45), transparent 70%);
+            pointer-events: none;
+        }
+        .hero-content {
+            position: relative;
+            z-index: 2;
+            max-width: 68%;
+        }
+        .hero-content h2 {
+            font-size: 18px;
+            font-weight: 900;
+            line-height: 1.3;
+            margin-bottom: 6px;
+            color: #fff;
+        }
+        .hero-content h2 span {
+            color: var(--gold);
+            direction: ltr;
+            unicode-bidi: isolate;
+        }
+        .hero-content p {
+            font-size: 11.8px;
+            color: #e2e8f0;
+            line-height: 1.55;
+            margin-bottom: 13px;
+        }
+        .hero-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 8px 16px;
+            border-radius: 99px;
+            background: linear-gradient(90deg, var(--gold), #f59e0b);
+            color: #111827;
+            text-decoration: none;
+            font-size: 12px;
+            font-weight: 800;
+            box-shadow: 0 6px 16px rgba(245, 158, 11, 0.35);
+        }
+        .hero-visual {
+            position: relative;
+            z-index: 2;
+            width: 82px;
+            height: 82px;
+            border-radius: 22px;
+            background: rgba(255, 255, 255, 0.14);
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            backdrop-filter: blur(8px);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 40px;
+            flex-shrink: 0;
+            box-shadow: 0 8px 22px rgba(0, 0, 0, 0.25);
+        }
 
+        /* ===== أقسام التصفية السريعة ===== */
         .cats {
-            display: flex; gap: 8px; padding: 0 16px 14px;
-            overflow-x: auto; scrollbar-width: none;
+            display: flex;
+            gap: 8px;
+            padding: 0 16px 16px;
+            overflow-x: auto;
+            scrollbar-width: none;
         }
         .cats::-webkit-scrollbar { display: none; }
         .cat-pill {
             flex: 0 0 auto;
-            padding: 8px 14px;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 9px 15px;
             border-radius: 99px;
-            background: var(--card-bg);
-            border: 1px solid var(--card-border);
+            background: rgba(19, 17, 46, 0.92);
+            border: 1px solid rgba(99, 102, 241, 0.45);
             color: var(--text-main);
             text-decoration: none;
             font-size: 12px;
             font-weight: 700;
             white-space: nowrap;
+            box-shadow: 0 0 12px rgba(79, 70, 229, 0.18);
+        }
+        .cat-pill:active {
+            border-color: var(--cyan);
+            transform: scale(0.97);
         }
 
+        /* ===== عنوان القسم ===== */
         .section-title {
-            padding: 4px 16px 10px;
-            font-size: 15px;
-            font-weight: 800;
+            padding: 2px 16px 12px;
+            font-size: 16px;
+            font-weight: 900;
             display: flex;
             align-items: center;
             gap: 8px;
         }
         .section-title::before {
             content: "";
-            width: 4px; height: 18px; border-radius: 99px;
-            background: linear-gradient(180deg, var(--primary), var(--secondary));
+            width: 4px;
+            height: 20px;
+            border-radius: 99px;
+            background: linear-gradient(180deg, #a855f7, #38bdf8);
+            box-shadow: 0 0 10px rgba(168, 85, 247, 0.7);
         }
 
+        /* ===== شبكة البطاقات (Services) ===== */
         .services {
             display: grid;
             grid-template-columns: 1fr 1fr;
@@ -108,84 +285,211 @@
         }
         .srv-card {
             position: relative;
-            background: var(--card-bg);
-            border: 1px solid var(--card-border);
-            border-radius: 18px;
-            padding: 18px 12px 14px;
+            background: linear-gradient(160deg, rgba(28, 22, 68, 0.95) 0%, rgba(12, 11, 30, 0.98) 100%);
+            border: 1.5px solid rgba(139, 92, 246, 0.5);
+            border-radius: 20px;
+            padding: 16px 11px 13px;
             text-align: center;
             text-decoration: none;
             color: var(--text-main);
             display: flex;
             flex-direction: column;
             align-items: center;
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.4), inset 0 1px 0 rgba(255, 255, 255, 0.08);
             transition: transform 0.15s ease, border-color 0.15s ease;
         }
-        .srv-card:active { transform: scale(0.98); border-color: var(--primary); }
+        .srv-card.airtime-card {
+            border-color: rgba(56, 189, 248, 0.6);
+            box-shadow: 0 8px 22px rgba(2, 132, 199, 0.22), inset 0 1px 0 rgba(255, 255, 255, 0.1);
+        }
+        .srv-card:active {
+            transform: scale(0.97);
+            border-color: var(--cyan);
+        }
         .srv-badge {
             position: absolute;
-            top: 9px; left: 9px;
-            font-size: 9.5px; font-weight: 700;
-            padding: 2px 8px; border-radius: 99px;
-            background: linear-gradient(90deg, var(--primary), var(--secondary));
+            top: 9px;
+            right: 9px;
+            font-size: 9.5px;
+            font-weight: 800;
+            padding: 3px 9px;
+            border-radius: 99px;
+            background: linear-gradient(90deg, #9333ea, #6366f1);
             color: #fff;
+            box-shadow: 0 2px 10px rgba(147, 51, 234, 0.45);
+        }
+        .srv-badge.blue {
+            background: linear-gradient(90deg, #0284c7, #2563eb);
+            box-shadow: 0 2px 10px rgba(2, 132, 199, 0.45);
         }
         .srv-logo-wrap {
-            width: 62px; height: 62px;
-            margin: 12px auto 10px;
-            border-radius: 16px;
-            background: linear-gradient(135deg, rgba(124,58,237,0.18), rgba(37,99,235,0.18));
-            border: 1px solid #312661;
-            display: flex; align-items: center; justify-content: center;
+            width: 72px;
+            height: 72px;
+            margin: 22px auto 11px;
+            border-radius: 20px;
+            background: linear-gradient(135deg, rgba(124, 58, 237, 0.28), rgba(37, 99, 235, 0.24));
+            border: 1.5px solid rgba(167, 139, 250, 0.45);
+            display: flex;
+            align-items: center;
+            justify-content: center;
             overflow: hidden;
-            box-shadow: 0 4px 14px rgba(124,58,237,0.18);
+            box-shadow: 0 6px 18px rgba(124, 58, 237, 0.28);
+        }
+        .airtime-card .srv-logo-wrap {
+            background: linear-gradient(135deg, rgba(14, 165, 233, 0.28), rgba(37, 99, 235, 0.28));
+            border-color: rgba(56, 189, 248, 0.5);
+            box-shadow: 0 6px 18px rgba(14, 165, 233, 0.28);
         }
         .srv-logo-wrap img {
-            width: 100%; height: 100%; object-fit: cover;
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
         }
         .srv-logo-wrap .srv-icon {
-            font-size: 30px; line-height: 1;
+            font-size: 34px;
+            line-height: 1;
         }
-        .srv-name { font-size: 13.5px; font-weight: 800; margin-bottom: 2px; }
-        .srv-cat { font-size: 10.5px; color: var(--text-muted); margin-bottom: 8px; }
-        .srv-cta { font-size: 11px; color: #a78bfa; font-weight: 700; margin-top: auto; }
-
-        .wa-fab {
-            position: fixed;
-            bottom: 78px; left: 16px;
-            width: 48px; height: 48px; border-radius: 50%;
-            background: #22c55e;
-            display: flex; align-items: center; justify-content: center;
-            font-size: 24px; text-decoration: none; color: #fff;
-            box-shadow: 0 6px 18px rgba(34, 197, 94, 0.35);
-            z-index: 25;
+        .srv-name {
+            font-size: 14px;
+            font-weight: 800;
+            margin-bottom: 3px;
+            color: #fff;
+        }
+        .srv-cat {
+            font-size: 10.5px;
+            color: var(--text-muted);
+            margin-bottom: 12px;
+        }
+        .srv-btn {
+            width: 100%;
+            margin-top: auto;
+            padding: 8px 10px;
+            border-radius: 99px;
+            background: linear-gradient(90deg, #7c3aed, #6366f1);
+            color: #fff;
+            font-size: 11.5px;
+            font-weight: 800;
+            box-shadow: 0 4px 12px rgba(124, 58, 237, 0.35);
+        }
+        .airtime-card .srv-btn {
+            background: linear-gradient(90deg, #0ea5e9, #2563eb);
+            box-shadow: 0 4px 12px rgba(14, 165, 233, 0.35);
         }
 
+        /* ===== بطاقتا الثقة والتواصل ===== */
+        .info-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+            padding: 16px 16px 8px;
+        }
+        .info-card {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 12px;
+            border-radius: 16px;
+            background: rgba(18, 16, 42, 0.9);
+            border: 1px solid rgba(99, 102, 241, 0.35);
+            text-decoration: none;
+            color: var(--text-main);
+        }
+        .info-icon {
+            width: 38px;
+            height: 38px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 20px;
+            flex-shrink: 0;
+        }
+        .info-icon.safe {
+            background: rgba(14, 165, 233, 0.18);
+            border: 1px solid rgba(56, 189, 248, 0.45);
+        }
+        .info-icon.wa {
+            background: rgba(34, 197, 94, 0.18);
+            border: 1px solid rgba(34, 197, 94, 0.5);
+        }
+        .info-text b {
+            display: block;
+            font-size: 12px;
+            font-weight: 800;
+            line-height: 1.25;
+        }
+        .info-text span {
+            font-size: 10px;
+            color: var(--text-muted);
+        }
+
+        /* ===== شريط التنقل السفلي العائم ===== */
         .bottom-nav {
-            position: fixed; bottom: 0; left: 50%; transform: translateX(-50%);
-            width: 100%; max-width: 480px;
-            background: rgba(19, 17, 38, 0.96);
-            border-top: 1px solid var(--card-border);
-            display: grid; grid-template-columns: repeat(5, 1fr);
-            padding: 8px 4px 10px;
-            z-index: 30;
+            position: fixed;
+            bottom: 10px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: calc(100% - 20px);
+            max-width: 460px;
+            background: rgba(16, 14, 38, 0.94);
+            border: 1px solid rgba(124, 58, 237, 0.4);
+            border-radius: 26px;
+            backdrop-filter: blur(14px);
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            padding: 8px 6px 9px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.6);
+            z-index: 40;
         }
         .nav-item {
-            display: flex; flex-direction: column; align-items: center;
-            text-decoration: none; color: var(--text-muted);
-            font-size: 10px; gap: 3px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            text-decoration: none;
+            color: #94a3b8;
+            font-size: 10px;
+            font-weight: 700;
+            gap: 3px;
+            position: relative;
         }
-        .nav-item.active { color: #a855f7; font-weight: 700; }
-        .nav-item .nav-icon { font-size: 18px; }
+        .nav-item .nav-icon {
+            font-size: 19px;
+            line-height: 1.1;
+        }
+        .nav-item.active {
+            color: #38bdf8;
+            font-weight: 800;
+        }
+        .nav-item.active::after {
+            content: "";
+            width: 22px;
+            height: 3px;
+            border-radius: 99px;
+            background: linear-gradient(90deg, #a855f7, #38bdf8);
+            margin-top: 1px;
+            box-shadow: 0 0 8px #38bdf8;
+        }
     </style>
 </head>
 <body>
+    <!-- الهيدر العلوي -->
     <header>
-        <a href="{{ url_for('account') if user else url_for('login') }}" class="icon-btn" title="حسابي">👤</a>
-        <div class="brand">
-            <h1>MOE STORE</h1>
-            <p>أكثر من مجرد متجر</p>
+        <a href="{{ url_for('home') }}" class="brand-wrap">
+            <div class="brand-bag">🛍️</div>
+            <div class="brand-text">
+                <h1>MOE <span>STORE</span></h1>
+                <div class="brand-tagline">أكثر من مجرد متجر</div>
+            </div>
+        </a>
+        <div class="header-actions">
+            <a href="{{ url_for('my_orders') }}" class="icon-btn" title="طلباتي وإشعاراتي">
+                🔔
+                {% if user %}
+                <span class="notif-dot">•</span>
+                {% endif %}
+            </a>
+            <a href="{{ url_for('account') if user else url_for('login') }}" class="icon-btn" title="حسابي">👤</a>
         </div>
-        <a href="{{ url_for('wallet') }}" class="icon-btn" title="محفظتي">👛</a>
     </header>
 
     {% with messages = get_flashed_messages(with_categories=true) %}
@@ -196,32 +500,42 @@
       {% endif %}
     {% endwith %}
 
+    <!-- البانر الرئيسي -->
     <div class="hero">
-        <h2>أهلاً بك في Moe Store</h2>
-        <p>شحن الألعاب، الاشتراكات الرقمية والبطاقات بسرعة وأمان</p>
+        <div class="hero-content">
+            <h2>أهلاً بك في <span>Moe Store</span></h2>
+            <p>شحن الألعاب، الاشتراكات الرقمية والبطاقات بسرعة وأمان</p>
+            <a href="#services" class="hero-btn">ابدأ التسوق الآن ‹</a>
+        </div>
+        <div class="hero-visual">👑</div>
     </div>
 
+    <!-- شريط الأقسام -->
     {% if categories %}
     <div class="cats">
         {% for c in categories %}
-        <a href="{{ url_for('category_view', cat_id=c.id) }}" class="cat-pill">{{ c.icon }} {{ c.name }}</a>
+        <a href="{{ url_for('category_view', cat_id=c.id) }}" class="cat-pill">
+            <span>{{ c.icon }}</span>
+            <span>{{ c.name }}</span>
+        </a>
         {% endfor %}
     </div>
     {% endif %}
 
+    <!-- عنوان قسم الخدمات -->
     <div class="section-title" id="services">الألعاب والخدمات 🔥</div>
 
+    <!-- شبكة البطاقات -->
     <section class="services">
-        <!-- بطاقة شحن الرصيد المفتوح (تظهر وتختفي من لوحة التحكم) -->
         {% if airtime_active %}
-        <a href="{{ url_for('airtime') }}" class="srv-card">
-            <span class="srv-badge">فوري</span>
+        <a href="{{ url_for('airtime') }}" class="srv-card airtime-card">
+            <span class="srv-badge blue">⚡ فوري</span>
             <div class="srv-logo-wrap">
                 <span class="srv-icon">📱</span>
             </div>
             <div class="srv-name">رصيد كل الشبكات</div>
             <div class="srv-cat">زين • سوداني • MTN</div>
-            <div class="srv-cta">شحن الآن ›</div>
+            <div class="srv-btn">شحن الآن ‹</div>
         </a>
         {% endif %}
 
@@ -239,19 +553,36 @@
             </div>
             <div class="srv-name">{{ s.name }}</div>
             <div class="srv-cat">{{ s.category_name }}</div>
-            <div class="srv-cta">عرض الباقات ›</div>
+            <div class="srv-btn">عرض الباقات ‹</div>
         </a>
         {% endfor %}
     </section>
 
-    <a href="https://wa.me/249129999501" target="_blank" class="wa-fab" title="الدعم الفني">💬</a>
+    <!-- بطاقتا الدفع الآمن والتواصل -->
+    <div class="info-grid">
+        <a href="{{ url_for('wallet') }}" class="info-card">
+            <div class="info-icon safe">🛡️</div>
+            <div class="info-text">
+                <b>دفع آمن</b>
+                <span>مع ضمان حقوقك</span>
+            </div>
+        </a>
+        <a href="https://wa.me/249129999501" target="_blank" class="info-card">
+            <div class="info-icon wa">💬</div>
+            <div class="info-text">
+                <b>تواصل معنا</b>
+                <span>لأي استفسار</span>
+            </div>
+        </a>
+    </div>
 
+    <!-- شريط التنقل السفلي -->
     <nav class="bottom-nav">
         <a href="{{ url_for('home') }}" class="nav-item active"><span class="nav-icon">🏠</span><span>الرئيسية</span></a>
-        <a href="#services" class="nav-item"><span class="nav-icon">▦</span><span>المتجر</span></a>
+        <a href="#services" class="nav-item"><span class="nav-icon">🛍️</span><span>المتجر</span></a>
         <a href="{{ url_for('my_orders') }}" class="nav-item"><span class="nav-icon">📋</span><span>طلباتي</span></a>
         <a href="{{ url_for('wallet') }}" class="nav-item"><span class="nav-icon">👛</span><span>محفظتي</span></a>
-        <a href="{{ url_for('account') if user else url_for('login') }}" class="nav-item"><span class="nav-icon">👤</span><span>حسابي</span></a>
+        <a href="{{ url_for('account') if user else url_for('login') }}" class="nav-item"><span class="nav-icon">🎧</span><span>حسابي</span></a>
     </nav>
 </body>
 </html>
