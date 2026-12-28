@@ -1,4 +1,4 @@
-from flask import Flask, render_template, request, redirect, url_for, session, flash, jsonify
+from flask import Flask, render_template, request, redirect, url_for, session, flash, jsonify, Response
 from werkzeug.security import generate_password_hash, check_password_hash
 from werkzeug.utils import secure_filename
 import sqlite3
@@ -1117,6 +1117,32 @@ def admin_user_password(uid):
     conn.close()
     flash("تم تحديث كلمة مرور المستخدم بنجاح", "success")
     return redirect(url_for("admin_dashboard", tab="users"))
+
+
+# ========================
+# ملفات محركات البحث (SEO)
+# ========================
+@app.route("/robots.txt")
+def robots_txt():
+    content = """User-agent: *
+Allow: /
+Disallow: /admin
+Disallow: /account
+Disallow: /wallet
+Disallow: /orders
+Sitemap: https://moestore24.com/sitemap.xml
+"""
+    return Response(content, mimetype="text/plain")
+
+
+@app.route("/sitemap.xml")
+def sitemap_xml():
+    xml = """<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+  <url><loc>https://moestore24.com/</loc><priority>1.0</priority></url>
+  <url><loc>https://moestore24.com/airtime</loc><priority>0.8</priority></url>
+</urlset>"""
+    return Response(xml, mimetype="application/xml")
 
 
 if __name__ == "__main__":
