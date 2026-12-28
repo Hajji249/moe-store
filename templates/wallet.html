@@ -1,103 +1,175 @@
-<!DOCTYPE html>
-<html lang="ar" dir="rtl">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>محفظتي | Moe Store</title>
-    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
-    <style>
-        :root {
-            --bg-dark: #090814; --card-bg: #131126; --card-border: #241f46;
-            --primary: #7c3aed; --secondary: #2563eb; --text-main: #f8fafc; --text-muted: #94a3b8;
-        }
-        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Cairo', sans-serif; }
-        body { background: var(--bg-dark); color: var(--text-main); max-width: 480px; margin: 0 auto; min-height: 100vh; padding-bottom: 90px; }
-        header { padding: 14px 16px; text-align: center; border-bottom: 1px solid var(--card-border); font-weight: 800; font-size: 16px; }
-        .balance-card {
-            margin: 16px; padding: 22px 18px; border-radius: 18px;
-            background: linear-gradient(135deg, #4c1d95 0%, #1d4ed8 100%);
-            box-shadow: 0 8px 24px rgba(124, 58, 237, 0.28); text-align: center;
-        }
-        .balance-card span { font-size: 12px; color: #e2e8f0; }
-        .balance-card h2 { font-size: 30px; font-weight: 800; margin-top: 6px; direction: ltr; unicode-bidi: isolate; }
-        .box { margin: 0 16px 16px; padding: 16px; background: var(--card-bg); border: 1px solid var(--card-border); border-radius: 16px; }
-        .box h3 { font-size: 14.5px; margin-bottom: 12px; border-right: 4px solid #7c3aed; padding-right: 8px; }
-        .alert { margin: 0 16px 12px; padding: 10px 12px; border-radius: 10px; font-size: 12px; background: rgba(239,68,68,0.15); border: 1px solid #ef4444; color: #fca5a5; }
-        .alert.success { background: rgba(34,197,94,0.15); border-color: #22c55e; color: #86efac; }
-        label { display: block; font-size: 11.5px; color: var(--text-muted); margin-bottom: 5px; }
-        input, select {
-            width: 100%; padding: 10px 12px; margin-bottom: 12px; border-radius: 10px;
-            border: 1px solid var(--card-border); background: #0d0b1a; color: #fff; font-size: 13px; outline: none;
-        }
-        input:focus, select:focus { border-color: var(--primary); }
-        .method-info {
-            background: #0d0b1a; border: 1px solid #312661; border-radius: 12px;
-            padding: 12px; margin-bottom: 14px; font-size: 12px;
-        }
-        .info-row { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; gap: 8px; }
-        .info-label { color: #94a3b8; font-size: 11px; }
-        .info-val { font-weight: 700; color: #e2e8f0; word-break: break-all; }
-        .copy-btn {
-            background: rgba(124,58,237,0.22); border: 1px solid #7c3aed; color: #c4b5fd;
-            border-radius: 7px; padding: 3px 9px; font-size: 10.5px; font-weight: 700; cursor: pointer; flex-shrink: 0;
-        }
-        .instructions { font-size: 11px; color: #a78bfa; margin-top: 6px; line-height: 1.5; border-top: 1px solid rgba(255,255,255,0.06); padding-top: 6px; }
-        .upload-box {
-            display: block; border: 1.5px dashed #4c1d95; background: #0d0b1a; border-radius: 12px;
-            padding: 14px 12px; text-align: center; cursor: pointer; margin-bottom: 12px;
-            color: #c4b5fd; font-size: 12px; font-weight: 600;
-        }
-        .upload-box input[type="file"] { display: none; }
-        .preview-img { display: none; width: 100%; max-height: 180px; object-fit: contain; border-radius: 10px; margin-top: 8px; border: 1px solid var(--card-border); }
-        .btn { width: 100%; padding: 12px; border: none; border-radius: 12px; background: linear-gradient(90deg, var(--primary), var(--secondary)); color: #fff; font-size: 13.5px; font-weight: 700; cursor: pointer; }
-        .tx-item { display: flex; justify-content: space-between; align-items: flex-start; padding: 11px 0; border-bottom: 1px solid rgba(255,255,255,0.06); font-size: 12px; gap: 8px; }
-        .tx-item:last-child { border-bottom: none; }
-        .receipt-link { display: inline-block; margin-top: 4px; font-size: 10.5px; color: #60a5fa; text-decoration: none; }
-        .status { font-size: 10px; padding: 2px 8px; border-radius: 99px; background: rgba(234,179,8,0.18); color: #fde047; white-space: nowrap; }
-        .status.ok { background: rgba(34,197,94,0.2); color: #86efac; }
-        .status.no { background: rgba(239,68,68,0.2); color: #fca5a5; }
-        .ltr { direction: ltr; unicode-bidi: isolate; display: inline-block; }
-        .bottom-nav {
-            position: fixed; bottom: 0; left: 50%; transform: translateX(-50%);
-            width: 100%; max-width: 480px; background: rgba(19, 17, 38, 0.96);
-            border-top: 1px solid var(--card-border); display: grid; grid-template-columns: repeat(5, 1fr); padding: 8px 4px 10px;
-        }
-        .nav-item { display: flex; flex-direction: column; align-items: center; text-decoration: none; color: var(--text-muted); font-size: 10px; gap: 3px; }
-        .nav-item.active { color: #a855f7; font-weight: 700; }
-        .nav-item .nav-icon { font-size: 18px; }
-    </style>
-</head>
-<body>
-    <header>محفظتي الرقمية</header>
+{% extends "base.html" %}
+{% block title %}محفظتي | Moe Store{% endblock %}
+
+{% block extra_css %}
+<style>
+    .balance-card {
+        margin-bottom: 14px;
+        padding: 22px 18px;
+        border-radius: 18px;
+        background: linear-gradient(125deg, #4c1d95 0%, #3730a3 55%, #0284c7 100%);
+        border: 1px solid rgba(167, 139, 250, 0.35);
+        box-shadow: 0 10px 26px rgba(0, 0, 0, 0.35);
+        text-align: center;
+    }
+    .balance-card span {
+        font-size: 12px;
+        color: #e2e8f0;
+    }
+    .balance-card h2 {
+        font-size: 28px;
+        font-weight: 900;
+        margin-top: 6px;
+        color: #fff;
+        direction: ltr;
+        unicode-bidi: isolate;
+    }
+    .section-card-title {
+        font-size: 14px;
+        font-weight: 800;
+        margin-bottom: 12px;
+        border-right: 3px solid var(--cyan);
+        padding-right: 8px;
+        color: #fff;
+    }
+    .method-info {
+        background: #0d0d1d;
+        border: 1px solid var(--border);
+        border-radius: 12px;
+        padding: 12px;
+        margin-bottom: 14px;
+        font-size: 12px;
+    }
+    .info-row {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 7px;
+        gap: 8px;
+    }
+    .info-label {
+        color: var(--text-muted);
+        font-size: 11px;
+    }
+    .info-val {
+        font-weight: 700;
+        color: #e2e8f0;
+        word-break: break-all;
+    }
+    .copy-btn {
+        background: rgba(124, 58, 237, 0.22);
+        border: 1px solid var(--primary);
+        color: #c4b5fd;
+        border-radius: 7px;
+        padding: 3px 9px;
+        font-size: 10.5px;
+        font-weight: 700;
+        cursor: pointer;
+        flex-shrink: 0;
+    }
+    .instructions {
+        font-size: 11px;
+        color: #a78bfa;
+        margin-top: 6px;
+        line-height: 1.5;
+        border-top: 1px solid rgba(255, 255, 255, 0.06);
+        padding-top: 6px;
+    }
+    .upload-box {
+        display: block;
+        border: 1.5px dashed rgba(124, 58, 237, 0.55);
+        background: #0d0d1d;
+        border-radius: 12px;
+        padding: 14px 12px;
+        text-align: center;
+        cursor: pointer;
+        margin-bottom: 14px;
+        color: #c4b5fd;
+        font-size: 12px;
+        font-weight: 600;
+    }
+    .upload-box input[type="file"] {
+        display: none;
+    }
+    .preview-img {
+        display: none;
+        width: 100%;
+        max-height: 180px;
+        object-fit: contain;
+        border-radius: 10px;
+        margin-top: 8px;
+        border: 1px solid rgba(255, 255, 255, 0.12);
+    }
+    .tx-item {
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-start;
+        padding: 11px 0;
+        border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+        font-size: 12px;
+        gap: 8px;
+    }
+    .tx-item:last-child {
+        border-bottom: none;
+    }
+    .receipt-link {
+        display: inline-block;
+        margin-top: 4px;
+        font-size: 10.5px;
+        color: var(--cyan);
+        text-decoration: none;
+    }
+    .status-pill {
+        font-size: 10px;
+        font-weight: 800;
+        padding: 2px 9px;
+        border-radius: 99px;
+        background: rgba(234, 179, 8, 0.16);
+        color: #fde047;
+        white-space: nowrap;
+    }
+    .status-pill.ok {
+        background: rgba(34, 197, 94, 0.18);
+        color: #86efac;
+    }
+    .status-pill.no {
+        background: rgba(239, 68, 68, 0.18);
+        color: #fca5a5;
+    }
+    .ltr {
+        direction: ltr;
+        unicode-bidi: isolate;
+        display: inline-block;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="page-wrap">
+    <div class="page-title">👛 محفظتي الرقمية</div>
 
     <div class="balance-card">
         <span>الرصيد المتاح</span>
         <h2>{{ "{:,}".format(user.wallet_balance) }} SDG</h2>
     </div>
 
-    {% with messages = get_flashed_messages(with_categories=true) %}
-      {% if messages %}
-        {% for category, msg in messages %}
-          <div class="alert {{ 'success' if category == 'success' else '' }}">{{ msg }}</div>
-        {% endfor %}
-      {% endif %}
-    {% endwith %}
-
-    <div class="box">
-        <h3>طلب إيداع رصيد</h3>
+    <div class="card">
+        <div class="section-card-title">طلب إيداع رصيد</div>
         <form method="POST" enctype="multipart/form-data">
-            <label>اختر طريقة الدفع</label>
-            <select name="method_id" id="method-select" onchange="updateMethodInfo()" required>
-                {% for m in payment_methods %}
-                <option value="{{ m.id }}"
-                    data-name="{{ m.account_name }}"
-                    data-number="{{ m.account_number }}"
-                    data-instructions="{{ m.instructions or '' }}"
-                    data-min="{{ m.min_amount }}">
-                    {{ m.name }}
-                </option>
-                {% endfor %}
-            </select>
+            <div class="form-group">
+                <label>اختر طريقة الدفع</label>
+                <select name="method_id" id="method-select" class="form-control" onchange="updateMethodInfo()" required>
+                    {% for m in payment_methods %}
+                    <option value="{{ m.id }}"
+                        data-name="{{ m.account_name }}"
+                        data-number="{{ m.account_number }}"
+                        data-instructions="{{ m.instructions or '' }}"
+                        data-min="{{ m.min_amount }}">
+                        {{ m.name }}
+                    </option>
+                    {% endfor %}
+                </select>
+            </div>
 
             {% if payment_methods %}
             <div class="method-info" id="method-info">
@@ -120,30 +192,36 @@
             </div>
             {% endif %}
 
-            <label>المبلغ المحوّل (SDG)</label>
-            <input type="number" name="amount" id="amount-input" min="500" placeholder="مثال: 10000" required>
+            <div class="form-group">
+                <label>المبلغ المحوّل (SDG)</label>
+                <input type="number" name="amount" id="amount-input" class="form-control" min="500" placeholder="مثال: 10000" required>
+            </div>
 
-            <label>رقم العملية المرجعي (اختياري)</label>
-            <input type="text" name="ref" class="ltr" style="text-align:right;" placeholder="أدخل رقم الإشعار بعد التحويل">
+            <div class="form-group">
+                <label>رقم العملية المرجعي (اختياري)</label>
+                <input type="text" name="ref" class="form-control ltr" style="text-align:right;" placeholder="أدخل رقم الإشعار بعد التحويل">
+            </div>
 
-            <label>صورة إثبات الدفع / الإشعار</label>
-            <label class="upload-box" for="receipt-input">
-                <span id="upload-text">📎 اضغط هنا لرفع صورة الإشعار (JPG / PNG)</span>
-                <input id="receipt-input" type="file" name="receipt" accept="image/*" required onchange="previewReceipt(this)">
-                <img id="preview-img" class="preview-img" alt="معاينة الإشعار">
-            </label>
+            <div class="form-group">
+                <label>صورة إثبات الدفع / الإشعار</label>
+                <label class="upload-box" for="receipt-input">
+                    <span id="upload-text">📎 اضغط هنا لرفع صورة الإشعار (JPG / PNG)</span>
+                    <input id="receipt-input" type="file" name="receipt" accept="image/*" required onchange="previewReceipt(this)">
+                    <img id="preview-img" class="preview-img" alt="معاينة الإشعار">
+                </label>
+            </div>
 
             <button type="submit" class="btn">إرسال طلب الإيداع</button>
         </form>
     </div>
 
-    <div class="box">
-        <h3>سجل الحركات</h3>
+    <div class="card">
+        <div class="section-card-title">سجل الحركات</div>
         {% if transactions %}
             {% for tx in transactions %}
             <div class="tx-item">
                 <div>
-                    <div style="font-weight:700;"><span class="ltr">+{{ "{:,}".format(tx.amount) }} SDG</span></div>
+                    <div style="font-weight:800; color:#fff;"><span class="ltr">+{{ "{:,}".format(tx.amount) }} SDG</span></div>
                     <div style="font-size:10.5px; color:#94a3b8;">{{ tx.note }}</div>
                     {% if tx.created_at %}
                     <div style="font-size:9.5px; color:#64748b; margin-top:2px;"><span class="ltr">{{ tx.created_at[:16] }}</span></div>
@@ -152,58 +230,52 @@
                     <a class="receipt-link" href="{{ url_for('static', filename='receipts/' + tx.receipt) }}" target="_blank">📎 عرض صورة الإشعار</a>
                     {% endif %}
                 </div>
-                <span class="status {{ 'ok' if tx.status == 'مقبول' else ('no' if tx.status == 'مرفوض' else '') }}">{{ tx.status }}</span>
+                <span class="status-pill {{ 'ok' if tx.status == 'مقبول' else ('no' if tx.status == 'مرفوض' else '') }}">{{ tx.status }}</span>
             </div>
             {% endfor %}
         {% else %}
-            <p style="font-size:12px; color:#94a3b8; text-align:center;">لا توجد حركات بعد</p>
+            <p style="font-size:12px; color:#94a3b8; text-align:center; padding:10px 0;">لا توجد حركات بعد</p>
         {% endif %}
     </div>
+</div>
+{% endblock %}
 
-    <nav class="bottom-nav">
-        <a href="{{ url_for('home') }}" class="nav-item"><span class="nav-icon">🏠</span><span>الرئيسية</span></a>
-        <a href="{{ url_for('home') }}#services" class="nav-item"><span class="nav-icon">▦</span><span>المتجر</span></a>
-        <a href="{{ url_for('my_orders') }}" class="nav-item"><span class="nav-icon">📋</span><span>طلباتي</span></a>
-        <a href="{{ url_for('wallet') }}" class="nav-item active"><span class="nav-icon">👛</span><span>محفظتي</span></a>
-        <a href="{{ url_for('account') }}" class="nav-item"><span class="nav-icon">👤</span><span>حسابي</span></a>
-    </nav>
-
-    <script>
-        function updateMethodInfo() {
-            const sel = document.getElementById('method-select');
-            if (!sel || !sel.options.length) return;
-            const opt = sel.options[sel.selectedIndex];
-            document.getElementById('info-name').textContent = opt.dataset.name || '';
-            document.getElementById('info-number').textContent = opt.dataset.number || '';
-            document.getElementById('info-min').textContent = (opt.dataset.min || 500) + ' SDG';
-            document.getElementById('amount-input').min = opt.dataset.min || 500;
-            const inst = document.getElementById('info-instructions');
-            if (opt.dataset.instructions) {
-                inst.textContent = opt.dataset.instructions;
-                inst.style.display = 'block';
-            } else {
-                inst.style.display = 'none';
-            }
+{% block extra_js %}
+<script>
+    function updateMethodInfo() {
+        const sel = document.getElementById('method-select');
+        if (!sel || !sel.options.length) return;
+        const opt = sel.options[sel.selectedIndex];
+        document.getElementById('info-name').textContent = opt.dataset.name || '';
+        document.getElementById('info-number').textContent = opt.dataset.number || '';
+        document.getElementById('info-min').textContent = (opt.dataset.min || 500) + ' SDG';
+        document.getElementById('amount-input').min = opt.dataset.min || 500;
+        const inst = document.getElementById('info-instructions');
+        if (opt.dataset.instructions) {
+            inst.textContent = opt.dataset.instructions;
+            inst.style.display = 'block';
+        } else {
+            inst.style.display = 'none';
         }
-        function copyAccount() {
-            const num = document.getElementById('info-number').textContent;
-            navigator.clipboard.writeText(num).then(() => {
-                const btn = document.querySelector('.copy-btn');
-                btn.textContent = 'تم النسخ ✔';
-                setTimeout(() => btn.textContent = 'نسخ', 1800);
-            });
+    }
+    function copyAccount() {
+        const num = document.getElementById('info-number').textContent;
+        navigator.clipboard.writeText(num).then(() => {
+            const btn = document.querySelector('.copy-btn');
+            btn.textContent = 'تم النسخ ✔';
+            setTimeout(() => btn.textContent = 'نسخ', 1800);
+        });
+    }
+    function previewReceipt(input) {
+        const text = document.getElementById('upload-text');
+        const img = document.getElementById('preview-img');
+        if (input.files && input.files[0]) {
+            text.textContent = '✅ تم اختيار: ' + input.files[0].name;
+            const reader = new FileReader();
+            reader.onload = e => { img.src = e.target.result; img.style.display = 'block'; };
+            reader.readAsDataURL(input.files[0]);
         }
-        function previewReceipt(input) {
-            const text = document.getElementById('upload-text');
-            const img = document.getElementById('preview-img');
-            if (input.files && input.files[0]) {
-                text.textContent = '✅ تم اختيار: ' + input.files[0].name;
-                const reader = new FileReader();
-                reader.onload = e => { img.src = e.target.result; img.style.display = 'block'; };
-                reader.readAsDataURL(input.files[0]);
-            }
-        }
-        updateMethodInfo();
-    </script>
-</body>
-</html>
+    }
+    updateMethodInfo();
+</script>
+{% endblock %}
