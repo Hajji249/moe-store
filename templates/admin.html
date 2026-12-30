@@ -79,6 +79,59 @@
         }
         .srv-info { display: flex; align-items: center; }
         .field-label { display: block; font-size: 11px; color: #94a3b8; margin-bottom: 4px; }
+
+        /* ===== مجلدات الباقات (Accordion) ===== */
+        .pkg-group {
+            border: 1px solid #2e265a;
+            border-radius: 13px;
+            margin-bottom: 10px;
+            overflow: hidden;
+            background: #0d0b1a;
+        }
+        .pkg-group-header {
+            width: 100%;
+            background: #1a1633;
+            border: none;
+            color: #fff;
+            padding: 12px 13px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            cursor: pointer;
+            font-size: 13px;
+            font-weight: 800;
+            text-align: right;
+        }
+        .pkg-group-header .group-meta {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .pkg-count {
+            font-size: 10.5px;
+            font-weight: 700;
+            padding: 2px 9px;
+            border-radius: 99px;
+            background: rgba(124, 58, 237, 0.25);
+            color: #c4b5fd;
+        }
+        .pkg-arrow {
+            font-size: 12px;
+            color: #94a3b8;
+            transition: transform 0.2s ease;
+        }
+        .pkg-group.open .pkg-arrow {
+            transform: rotate(180deg);
+            color: #38bdf8;
+        }
+        .pkg-group-body {
+            display: none;
+            padding: 4px 12px 8px;
+            border-top: 1px solid rgba(255, 255, 255, 0.06);
+        }
+        .pkg-group.open .pkg-group-body {
+            display: block;
+        }
     </style>
 </head>
 <body>
@@ -314,7 +367,7 @@
         </div>
     </div>
 
-    <!-- 4. الباقات وعروض الشحن (مع التعديل والنقل) -->
+    <!-- 4. الباقات وعروض الشحن (مقسّمة في مجلدات لكل لعبة/خدمة) -->
     <div id="tab-packages" class="tab-pane {{ 'active' if active_tab == 'packages' else '' }}">
         <div class="box">
             <h2>إضافة باقة / عرض شحن</h2>
@@ -329,37 +382,55 @@
             </form>
         </div>
         <div class="box">
-            <h2>الباقات الحالية ({{ packages|length }})</h2>
-            {% for p in packages %}
-            <div class="item">
-                <div class="row">
-                    <div>
-                        <b>{{ p.service_name }}</b>: {{ p.name }}
-                        <div style="font-size:11px; color:#a78bfa; font-weight:700;"><span class="ltr">{{ p.price }}</span></div>
-                    </div>
-                    <div class="actions" style="margin-top:0;">
-                        <button type="button" class="btn btn-edit" onclick="toggleEdit('pkg-{{ p.id }}')">✎ تعديل / نقل</button>
-                        <form method="POST" action="{{ url_for('admin_delete_package', pid=p.id) }}" onsubmit="return confirm('حذف هذه الباقة؟')">
-                            <button type="submit" class="btn btn-reject">حذف</button>
+            <h2>الباقات حسب اللعبة / الخدمة ({{ packages|length }})</h2>
+            <input type="text" id="pkgSearch" onkeyup="filterPkgGroups()" placeholder="🔍 ابحث باسم اللعبة أو الباقة..." style="margin-bottom:12px;">
+
+            {% for service_name, group_pkgs in packages|groupby('service_name') %}
+            <div class="pkg-group" data-group-name="{{ service_name|lower }}">
+                <button type="button" class="pkg-group-header" onclick="togglePkgGroup(this)">
+                    <span>📁 {{ service_name }}</span>
+                    <span class="group-meta">
+                        <span class="pkg-count">{{ group_pkgs|length }} باقات</span>
+                        <span class="pkg-arrow">▼</span>
+                    </span>
+                </button>
+                <div class="pkg-group-body">
+                    {% for p in group_pkgs %}
+                    <div class="item" data-pkg-name="{{ p.name|lower }} {{ service_name|lower }}">
+                        <div class="row">
+                            <div>
+                                <b>{{ p.name }}</b>
+                                {% if p.badge %}<span class="badge" style="margin-right:4px;">{{ p.badge }}</span>{% endif %}
+                                <div style="font-size:11px; color:#a78bfa; font-weight:700;"><span class="ltr">{{ p.price }}</span></div>
+                            </div>
+                            <div class="actions" style="margin-top:0;">
+                                <button type="button" class="btn btn-edit" onclick="toggleEdit('pkg-{{ p.id }}')">✎ تعديل / نقل</button>
+                                <form method="POST" action="{{ url_for('admin_delete_package', pid=p.id) }}" onsubmit="return confirm('حذف هذه الباقة؟')">
+                                    <button type="submit" class="btn btn-reject">حذف</button>
+                                </form>
+                            </div>
+                        </div>
+                        <form id="pkg-{{ p.id }}" class="edit-form" method="POST" action="{{ url_for('admin_edit_package', pid=p.id) }}">
+                            <label>نقل إلى خدمة/لعبة</label>
+                            <select name="service_id" required>
+                                {% for s in services %}
+                                <option value="{{ s.id }}" {{ 'selected' if s.id == p.service_id else '' }}>{{ s.icon }} {{ s.name }}</option>
+                                {% endfor %}
+                            </select>
+                            <label>اسم الباقة</label>
+                            <input type="text" name="name" value="{{ p.name }}" required>
+                            <label>السعر</label>
+                            <input type="text" name="price" value="{{ p.price }}" required>
+                            <label>الوسم (اختياري)</label>
+                            <input type="text" name="badge" value="{{ p.badge or '' }}">
+                            <button type="submit" class="btn btn-save">حفظ التعديل / النقل</button>
                         </form>
                     </div>
+                    {% endfor %}
                 </div>
-                <form id="pkg-{{ p.id }}" class="edit-form" method="POST" action="{{ url_for('admin_edit_package', pid=p.id) }}">
-                    <label>نقل إلى خدمة/لعبة</label>
-                    <select name="service_id" required>
-                        {% for s in services %}
-                        <option value="{{ s.id }}" {{ 'selected' if s.id == p.service_id else '' }}>{{ s.icon }} {{ s.name }}</option>
-                        {% endfor %}
-                    </select>
-                    <label>اسم الباقة</label>
-                    <input type="text" name="name" value="{{ p.name }}" required>
-                    <label>السعر</label>
-                    <input type="text" name="price" value="{{ p.price }}" required>
-                    <label>الوسم (اختياري)</label>
-                    <input type="text" name="badge" value="{{ p.badge or '' }}">
-                    <button type="submit" class="btn btn-save">حفظ التعديل / النقل</button>
-                </form>
             </div>
+            {% else %}
+            <p style="font-size:12px; color:#94a3b8; text-align:center;">لا توجد باقات مضافة بعد</p>
             {% endfor %}
         </div>
     </div>
@@ -461,6 +532,26 @@
         }
         function toggleEdit(id) {
             document.getElementById(id).classList.toggle('open');
+        }
+        function togglePkgGroup(btn) {
+            btn.closest('.pkg-group').classList.toggle('open');
+        }
+        function filterPkgGroups() {
+            const q = document.getElementById('pkgSearch').value.toLowerCase().trim();
+            document.querySelectorAll('.pkg-group').forEach(group => {
+                const groupName = group.getAttribute('data-group-name') || '';
+                let hasMatch = false;
+                group.querySelectorAll('.item').forEach(item => {
+                    const pkgText = item.getAttribute('data-pkg-name') || '';
+                    const match = !q || pkgText.includes(q) || groupName.includes(q);
+                    item.style.display = match ? 'block' : 'none';
+                    if (match) hasMatch = true;
+                });
+                group.style.display = hasMatch ? 'block' : 'none';
+                if (q && hasMatch) {
+                    group.classList.add('open');
+                }
+            });
         }
     </script>
 </body>
