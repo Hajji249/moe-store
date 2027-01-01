@@ -94,6 +94,10 @@ def init_db():
         ("airtime_active", "1"),
         ("airtime_min", "5000"),
         ("airtime_max", "100000"),
+        ("airtime_logo", ""),
+        ("airtime_zain", "1"),
+        ("airtime_sudani", "1"),
+        ("airtime_mtn", "1"),
     ]
     c.executemany(
         "INSERT OR IGNORE INTO settings (key, value) VALUES (?, ?)",
@@ -189,7 +193,6 @@ def init_db():
     if "receipt" not in tx_cols:
         c.execute("ALTER TABLE wallet_transactions ADD COLUMN receipt TEXT")
 
-    # جدول طلبات الشراء المباشرة من المحفظة
     c.execute("""
         CREATE TABLE IF NOT EXISTS orders (
             id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -310,12 +313,14 @@ def home():
     """).fetchall()
     conn.close()
     airtime_active = get_setting("airtime_active", "1") == "1"
+    airtime_logo = get_setting("airtime_logo", "")
     return render_template(
         "index.html",
         categories=categories,
         services=services,
         user=get_current_user(),
         airtime_active=airtime_active,
+        airtime_logo=airtime_logo,
     )
 
 
@@ -360,8 +365,20 @@ def airtime():
     if get_setting("airtime_active", "1") != "1":
         flash("خدمة شحن الرصيد متوقفة مؤقتاً للصيانة", "error")
         return redirect(url_for("home"))
+
     min_amount = int(get_setting("airtime_min", "5000"))
     max_amount = int(get_setting("airtime_max", "100000"))
+    enabled_networks = []
+    if get_setting("airtime_zain", "1") == "1":
+        enabled_networks.append("زين")
+    if get_setting("airtime_sudani", "1") == "1":
+        enabled_networks.append("سوداني")
+    if get_setting("airtime_mtn", "1") == "1":
+        enabled_networks.append("MTN")
+
+    if not enabled_networks:
+        flash("جميع شبكات الرصيد متوقفة مؤقتاً", "error")
+        return redirect(url_for("home"))
 
     if request.method == "POST":
         network = request.form.get("network", "").strip()
@@ -371,22 +388,21 @@ def airtime():
         except ValueError:
             amount = 0
 
-        if network not in ("زين", "سوداني", "MTN"):
-            flash("يرجى اختيار الشبكة الصحيحة", "error")
-            return render_template("airtime.html", user=get_current_user(), min_amount=min_amount, max_amount=max_amount)
+        if network not in enabled_networks:
+            flash("الشبكة المختارة غير متاحة حالياً", "error")
+            return render_template("airtime.html", user=get_current_user(), min_amount=min_amount, max_amount=max_amount, enabled_networks=enabled_networks)
 
         if len(phone_target) < 9:
             flash("يرجى إدخال رقم هاتف صحيح", "error")
-            return render_template("airtime.html", user=get_current_user(), min_amount=min_amount, max_amount=max_amount)
+            return render_template("airtime.html", user=get_current_user(), min_amount=min_amount, max_amount=max_amount, enabled_networks=enabled_networks)
 
         if amount < min_amount or amount > max_amount:
             flash(f"المبلغ يجب أن يكون بين {min_amount:,} و {max_amount:,} SDG", "error")
-            return render_template("airtime.html", user=get_current_user(), min_amount=min_amount, max_amount=max_amount)
+            return render_template("airtime.html", user=get_current_user(), min_amount=min_amount, max_amount=max_amount, enabled_networks=enabled_networks)
 
         conn = get_db()
         user = conn.execute("SELECT * FROM users WHERE id = ?", (session["user_id"],)).fetchone()
 
-        # خصم ذرّي آمن من المحفظة
         cur = conn.execute(
             "UPDATE users SET wallet_balance = wallet_balance - ? WHERE id = ? AND wallet_balance >= ?",
             (amount, user["id"], amount),
@@ -421,7 +437,7 @@ def airtime():
         flash(f"تم تأكيد طلب شحن {amount:,} SDG لشبكة {network} بنجاح!", "success")
         return redirect(url_for("my_orders"))
 
-    return render_template("airtime.html", user=get_current_user(), min_amount=min_amount, max_amount=max_amount)
+    return render_template("airtime.html", user=get_current_user(), min_amount=min_amount, max_amount=max_amount, enabled_networks=enabled_networks)
 
 
 # ========================
@@ -457,7 +473,6 @@ def create_order(pkg_id):
         flash("سعر هذه الباقة غير محدد رقمياً، يرجى مراجعة الإدارة", "error")
         return redirect(url_for("service_view", srv_id=pkg["service_id"]))
 
-    # خصم ذرّي آمن يمنع الضغط المزدوج أو الخصم بالسالب
     cur = conn.execute(
         "UPDATE users SET wallet_balance = wallet_balance - ? WHERE id = ? AND wallet_balance >= ?",
         (amount, user["id"], amount),
@@ -760,6 +775,10 @@ def admin_dashboard():
         "active": get_setting("airtime_active", "1") == "1",
         "min": get_setting("airtime_min", "5000"),
         "max": get_setting("airtime_max", "100000"),
+        "logo": get_setting("airtime_logo", ""),
+        "zain": get_setting("airtime_zain", "1") == "1",
+        "sudani": get_setting("airtime_sudani", "1") == "1",
+        "mtn": get_setting("airtime_mtn", "1") == "1",
     }
     active_tab = request.args.get("tab", "product_orders")
     return render_template(
@@ -782,20 +801,33 @@ def admin_airtime_settings():
     active = "1" if request.form.get("airtime_active") == "1" else "0"
     min_val = request.form.get("airtime_min", "5000").strip()
     max_val = request.form.get("airtime_max", "100000").strip()
+    zain = "1" if request.form.get("airtime_zain") == "1" else "0"
+    sudani = "1" if request.form.get("airtime_sudani") == "1" else "0"
+    mtn = "1" if request.form.get("airtime_mtn") == "1" else "0"
+
     if not min_val.isdigit():
         min_val = "5000"
     if not max_val.isdigit():
         max_val = "100000"
 
+    updates = [
+        ("airtime_active", active),
+        ("airtime_min", min_val),
+        ("airtime_max", max_val),
+        ("airtime_zain", zain),
+        ("airtime_sudani", sudani),
+        ("airtime_mtn", mtn),
+    ]
+
+    file = request.files.get("airtime_logo")
+    if file and file.filename != "" and allowed_logo(file.filename):
+        safe_name = secure_filename(file.filename)
+        logo_filename = f"airtime_{int(time.time())}_{safe_name}"
+        file.save(os.path.join(app.config["LOGO_FOLDER"], logo_filename))
+        updates.append(("airtime_logo", logo_filename))
+
     conn = get_db()
-    conn.executemany(
-        "INSERT OR REPLACE INTO settings (key, value) VALUES (?, ?)",
-        [
-            ("airtime_active", active),
-            ("airtime_min", min_val),
-            ("airtime_max", max_val),
-        ],
-    )
+    conn.executemany("INSERT OR REPLACE INTO settings (key, value) VALUES (?, ?)", updates)
     conn.commit()
     conn.close()
     flash("تم تحديث إعدادات رصيد كل الشبكات بنجاح", "success")
@@ -842,7 +874,7 @@ def admin_tx_action(tx_id, action):
     return redirect(url_for("admin_dashboard", tab="orders"))
 
 
-# --- طرق الدفع اليدوية (مع الإظهار والإخفاء السريع) ---
+# --- طرق الدفع اليدوية ---
 @app.route("/admin/payment/add", methods=["POST"])
 @admin_required
 def admin_add_payment():
@@ -915,7 +947,7 @@ def admin_delete_payment(mid):
     return redirect(url_for("admin_dashboard", tab="payments"))
 
 
-# --- الأقسام (مع الإظهار والإخفاء) ---
+# --- الأقسام ---
 @app.route("/admin/category/add", methods=["POST"])
 @admin_required
 def admin_add_category():
@@ -973,7 +1005,7 @@ def admin_delete_category(cid):
     return redirect(url_for("admin_dashboard", tab="categories"))
 
 
-# --- الألعاب والخدمات (مع رفع الشعار والإظهار والإخفاء) ---
+# --- الألعاب والخدمات ---
 @app.route("/admin/service/add", methods=["POST"])
 @admin_required
 def admin_add_service():
