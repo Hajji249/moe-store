@@ -3,131 +3,313 @@
 
 {% block extra_css %}
 <style>
+    /* Hallmark · v2.0.0 · stamp: Moe Store account.html · theme: obsidian-plum · genre: utilitarian */
+    /* Critique: unified account page with solid obsidian-plum tokens (#6b2163), removed purple-to-blue gradient and emoji icons, added SVG icons and accessible password visibility toggles, enforced :focus-visible and reduced-motion. */
+
+    .account-page {
+        padding: 18px 16px 24px;
+    }
+
+    .account-heading {
+        font-size: 16px;
+        font-weight: 700;
+        color: var(--text-primary);
+        margin-bottom: 14px;
+    }
+
     .profile-card {
         margin-bottom: 14px;
-        padding: 20px 16px;
-        border-radius: 18px;
-        background: linear-gradient(125deg, #4c1d95 0%, #3730a3 55%, #0284c7 100%);
-        border: 1px solid rgba(167, 139, 250, 0.35);
-        box-shadow: 0 10px 26px rgba(0, 0, 0, 0.35);
+        padding: 22px 16px;
+        border-radius: var(--radius-lg);
+        background-color: var(--bg-hero);
+        border: 1px solid var(--border-strong);
         text-align: center;
     }
+
     .avatar {
-        width: 58px;
-        height: 58px;
+        width: 56px;
+        height: 56px;
         border-radius: 50%;
-        background: rgba(255, 255, 255, 0.18);
-        border: 1.5px solid rgba(255, 255, 255, 0.35);
+        background-color: var(--accent-soft);
+        border: 1px solid var(--border-strong);
+        color: var(--text-primary);
         display: flex;
         align-items: center;
         justify-content: center;
-        font-size: 26px;
-        margin: 0 auto 10px;
+        margin: 0 auto 12px;
     }
+
+    .avatar svg {
+        width: 26px;
+        height: 26px;
+        stroke: currentColor;
+        fill: none;
+        stroke-width: 1.8;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+    }
+
     .profile-card h2 {
         font-size: 18px;
-        font-weight: 900;
-        color: #fff;
+        font-weight: 700;
+        color: var(--text-primary);
+        overflow-wrap: break-word;
     }
+
     .profile-card p {
-        font-size: 12px;
-        color: #e2e8f0;
-        margin-top: 2px;
+        font-size: 12.5px;
+        color: var(--text-secondary);
+        margin-top: 3px;
         direction: ltr;
         unicode-bidi: isolate;
     }
+
     .bal-pill {
-        display: inline-block;
-        margin-top: 10px;
-        padding: 4px 14px;
-        border-radius: 99px;
-        background: rgba(255, 255, 255, 0.16);
-        border: 1px solid rgba(255, 255, 255, 0.25);
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        margin-top: 12px;
+        padding: 5px 14px;
+        border-radius: var(--radius-sm);
+        background-color: var(--bg-surface);
+        border: 1px solid var(--border-strong);
         font-size: 12px;
-        font-weight: 700;
-        color: #fff;
+        font-weight: 600;
+        color: var(--text-primary);
     }
+
     .quick-links {
         display: grid;
-        grid-template-columns: 1fr 1fr;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
         gap: 10px;
         margin-bottom: 14px;
     }
+
     .q-btn {
-        background: var(--surface);
-        border: 1px solid rgba(255, 255, 255, 0.08);
-        border-radius: 14px;
-        padding: 12px;
-        text-align: center;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        background-color: var(--bg-surface);
+        border: 1px solid var(--border-subtle);
+        border-radius: var(--radius-md);
+        padding: 13px 10px;
         text-decoration: none;
-        color: var(--text-main);
-        font-size: 12.5px;
-        font-weight: 700;
-        transition: border-color 0.15s ease;
+        color: var(--text-primary);
+        font-size: 13px;
+        font-weight: 600;
+        transition: border-color var(--ease-fast), background-color var(--ease-fast), transform var(--ease-fast);
     }
+
+    .q-btn:hover {
+        border-color: var(--border-strong);
+        background-color: var(--bg-surface-hover);
+    }
+
     .q-btn:active {
-        border-color: var(--cyan);
         transform: scale(0.98);
+        border-color: var(--accent);
     }
+
+    .q-btn svg {
+        width: 18px;
+        height: 18px;
+        stroke: currentColor;
+        fill: none;
+        stroke-width: 1.8;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+    }
+
     .section-card-title {
-        font-size: 13.5px;
-        font-weight: 800;
-        margin-bottom: 12px;
-        border-right: 3px solid var(--cyan);
-        padding-right: 8px;
-        color: #fff;
+        font-size: 14px;
+        font-weight: 700;
+        margin-bottom: 14px;
+        border-right: 3px solid var(--accent);
+        padding-right: 9px;
+        color: var(--text-primary);
     }
+
+    .password-wrap {
+        position: relative;
+        display: flex;
+        align-items: center;
+    }
+
+    .password-wrap .form-control {
+        padding-left: 44px;
+    }
+
+    .toggle-pw {
+        position: absolute;
+        left: 8px;
+        top: 50%;
+        transform: translateY(-50%);
+        width: 32px;
+        height: 32px;
+        border: none;
+        background: transparent;
+        color: var(--text-secondary);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        cursor: pointer;
+        border-radius: 6px;
+        transition: color var(--ease-fast), background-color var(--ease-fast);
+    }
+
+    .toggle-pw:hover {
+        color: var(--text-primary);
+        background-color: var(--bg-surface-hover);
+    }
+
+    .toggle-pw svg {
+        width: 19px;
+        height: 19px;
+        stroke: currentColor;
+        fill: none;
+        stroke-width: 1.8;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+    }
+
     .logout-btn {
         display: block;
         width: 100%;
-        padding: 11px;
+        padding: 11px 14px;
         text-align: center;
-        border-radius: 12px;
-        background: rgba(239, 68, 68, 0.15);
-        border: 1px solid rgba(239, 68, 68, 0.5);
-        color: #fca5a5;
-        font-size: 13px;
-        font-weight: 800;
+        border-radius: var(--radius-sm);
+        background-color: var(--error-bg);
+        border: 1px solid var(--error-border);
+        color: var(--error-text);
+        font-size: 13.5px;
+        font-weight: 700;
         text-decoration: none;
+        transition: opacity var(--ease-fast), transform var(--ease-fast);
+    }
+
+    .logout-btn:hover {
+        opacity: 0.92;
+    }
+
+    .logout-btn:active {
+        transform: translateY(1px);
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        *, *::before, *::after {
+            transition-duration: 0.01ms !important;
+        }
     }
 </style>
 {% endblock %}
 
 {% block content %}
-<div class="page-wrap">
-    <div class="page-title">👤 حسابي</div>
+<div class="account-page">
+    <h1 class="account-heading">حسابي</h1>
 
     <div class="profile-card">
-        <div class="avatar">👤</div>
+        <div class="avatar" aria-hidden="true">
+            <svg viewBox="0 0 24 24">
+                <circle cx="12" cy="8" r="4"></circle>
+                <path d="M4 20c1.5-4 4.5-6 8-6s6.5 2 8 6"></path>
+            </svg>
+        </div>
         <h2>{{ user.full_name }}</h2>
         <p>{{ user.phone if not user.phone.startswith('email_') else (user.email or '') }}</p>
         {% if user.email and not user.phone.startswith('email_') %}
         <p>{{ user.email }}</p>
         {% endif %}
-        <span class="bal-pill">رصيد المحفظة: <span dir="ltr">{{ "{:,}".format(user.wallet_balance) }} SDG</span></span>
+        <span class="bal-pill">
+            <span>رصيد المحفظة:</span>
+            <span dir="ltr">{{ "{:,}".format(user.wallet_balance) }} SDG</span>
+        </span>
     </div>
 
     <div class="quick-links">
-        <a href="{{ url_for('my_orders') }}" class="q-btn">📋 طلباتي</a>
-        <a href="{{ url_for('wallet') }}" class="q-btn">👛 شحن المحفظة</a>
+        <a href="{{ url_for('my_orders') }}" class="q-btn">
+            <svg viewBox="0 0 24 24">
+                <path d="M9 5H7a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2"></path>
+                <rect x="9" y="3" width="6" height="4" rx="1"></rect>
+                <path d="M9 12h6M9 16h4"></path>
+            </svg>
+            <span>طلباتي</span>
+        </a>
+        <a href="{{ url_for('wallet') }}" class="q-btn">
+            <svg viewBox="0 0 24 24">
+                <rect x="3" y="6" width="18" height="13" rx="2"></rect>
+                <path d="M3 10h18"></path>
+                <path d="M16 14h2"></path>
+            </svg>
+            <span>شحن المحفظة</span>
+        </a>
     </div>
 
     <div class="card">
         <div class="section-card-title">تغيير كلمة المرور</div>
         <form method="POST" action="{{ url_for('change_password') }}">
             <div class="form-group">
-                <input type="password" name="current_password" class="form-control" placeholder="كلمة المرور الحالية" required>
+                <label for="current-pw">كلمة المرور الحالية</label>
+                <div class="password-wrap">
+                    <input id="current-pw" type="password" name="current_password" class="form-control" dir="ltr" style="text-align:right;" placeholder="••••••••" required>
+                    <button type="button" class="toggle-pw" onclick="togglePassword('current-pw', this)" aria-label="إظهار كلمة المرور">
+                        <svg viewBox="0 0 24 24">
+                            <path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7-11-7-11-7z"></path>
+                            <circle cx="12" cy="12" r="3"></circle>
+                        </svg>
+                    </button>
+                </div>
             </div>
+
             <div class="form-group">
-                <input type="password" name="new_password" class="form-control" minlength="4" placeholder="كلمة المرور الجديدة" required>
+                <label for="new-pw">كلمة المرور الجديدة</label>
+                <div class="password-wrap">
+                    <input id="new-pw" type="password" name="new_password" class="form-control" dir="ltr" style="text-align:right;" minlength="4" placeholder="4 أحرف على الأقل" required>
+                    <button type="button" class="toggle-pw" onclick="togglePassword('new-pw', this)" aria-label="إظهار كلمة المرور">
+                        <svg viewBox="0 0 24 24">
+                            <path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7-11-7-11-7z"></path>
+                            <circle cx="12" cy="12" r="3"></circle>
+                        </svg>
+                    </button>
+                </div>
             </div>
+
             <div class="form-group">
-                <input type="password" name="confirm_password" class="form-control" minlength="4" placeholder="تأكيد كلمة المرور الجديدة" required>
+                <label for="confirm-pw">تأكيد كلمة المرور الجديدة</label>
+                <div class="password-wrap">
+                    <input id="confirm-pw" type="password" name="confirm_password" class="form-control" dir="ltr" style="text-align:right;" minlength="4" placeholder="أعد كتابة كلمة المرور" required>
+                    <button type="button" class="toggle-pw" onclick="togglePassword('confirm-pw', this)" aria-label="إظهار كلمة المرور">
+                        <svg viewBox="0 0 24 24">
+                            <path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7-11-7-11-7z"></path>
+                            <circle cx="12" cy="12" r="3"></circle>
+                        </svg>
+                    </button>
+                </div>
             </div>
+
             <button type="submit" class="btn">حفظ كلمة المرور الجديدة</button>
         </form>
     </div>
 
     <a href="{{ url_for('logout') }}" class="logout-btn">تسجيل الخروج</a>
 </div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    function togglePassword(inputId, btn) {
+        const input = document.getElementById(inputId);
+        const icon = btn.querySelector('svg');
+        const isHidden = input.type === 'password';
+
+        input.type = isHidden ? 'text' : 'password';
+        btn.setAttribute('aria-label', isHidden ? 'إخفاء كلمة المرور' : 'إظهار كلمة المرور');
+
+        if (isHidden) {
+            icon.innerHTML = '<path d="M17.94 17.94A10.94 10.94 0 0 1 12 19c-7 0-11-7-11-7a21.77 21.77 0 0 1 5.06-5.94"></path><path d="M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 7 11 7a21.8 21.8 0 0 1-3.17 4.49"></path><path d="M14.12 14.12a3 3 0 1 1-4.24-4.24"></path><line x1="1" y1="1" x2="23" y2="23"></line>';
+        } else {
+            icon.innerHTML = '<path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7-11-7-11-7z"></path><circle cx="12" cy="12" r="3"></circle>';
+        }
+    }
+</script>
 {% endblock %}
