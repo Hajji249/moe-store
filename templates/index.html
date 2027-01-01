@@ -8,25 +8,25 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
     <style>
-        /* Hallmark · v2.0.0 · stamp: Moe Store (Moestore24.com) · theme: obsidian-violet · genre: utilitarian */
-        /* Critique: implemented approved obsidian-violet layout with centered brand header, clean Hero slider, subtle inline card actions, fixed RTL/LTR phone bidi, :root tokens, :focus-visible, overflow-x:clip, and reduced-motion. */
+        /* Hallmark · v2.0.0 · stamp: Moe Store (Moestore24.com) · theme: obsidian-plum · genre: utilitarian */
+        /* Critique: integrated exact MOE STORE 3-bar emblem in CSS, updated :root accent to plum #6b2163 matching logo, fixed RTL/LTR phone bidi, enforced :focus-visible, overflow-x:clip, and reduced-motion. */
 
         :root {
             --bg-page: #070711;
             --bg-surface: #121224;
             --bg-surface-hover: #191933;
-            --bg-hero: #171230;
-            --border-subtle: #242142;
-            --border-strong: #3c366b;
+            --bg-hero: #171024;
+            --border-subtle: #261e36;
+            --border-strong: #42315c;
 
             --text-primary: #f8fafc;
             --text-secondary: #cbd5e1;
             --text-muted: #94a3b8;
 
-            --accent: #7c3aed;
-            --accent-hover: #6d28d9;
+            /* لون الهوية المطابق لشعار MOE STORE */
+            --accent: #6b2163;
+            --accent-hover: #53194d;
             --accent-ink: #ffffff;
-            --accent-soft: rgba(124, 58, 237, 0.16);
 
             --success-bg: #0f2419;
             --success-border: #1e6b43;
@@ -37,6 +37,7 @@
             --error-text: #fca5a5;
 
             --font-body: 'IBM Plex Sans Arabic', system-ui, -apple-system, sans-serif;
+            --font-logo: Georgia, 'Times New Roman', serif;
             --container-max: 480px;
             --radius-sm: 10px;
             --radius-md: 14px;
@@ -110,31 +111,50 @@
 
         .brand-letters {
             display: flex;
-            gap: 4px;
+            gap: 3px;
             direction: ltr;
             unicode-bidi: isolate;
         }
 
         .brand-letters span {
             width: 22px;
-            height: 24px;
+            height: 28px;
             background-color: var(--accent);
             color: var(--accent-ink);
-            border-radius: 4px;
+            border-radius: 2px;
             display: flex;
-            align-items: center;
+            align-items: flex-end;
             justify-content: center;
+            padding-bottom: 3px;
+            font-family: var(--font-logo);
             font-size: 13px;
             font-weight: 700;
         }
 
-        .brand-sub {
-            font-size: 10px;
-            font-weight: 600;
-            color: var(--text-secondary);
-            margin-top: 2px;
+        .brand-store-row {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            margin-top: 3px;
             direction: ltr;
             unicode-bidi: isolate;
+        }
+
+        .brand-store-row::before,
+        .brand-store-row::after {
+            content: '';
+            width: 14px;
+            height: 2px;
+            background-color: var(--text-secondary);
+        }
+
+        .brand-sub {
+            font-family: var(--font-logo);
+            font-style: italic;
+            font-size: 9.5px;
+            font-weight: 600;
+            color: var(--text-primary);
+            letter-spacing: 0.08em;
         }
 
         .icon-btn {
@@ -466,7 +486,7 @@
             color: var(--accent);
         }
 
-        /* ===== شبكة البطاقات (3 أعمدة هادئة) ===== */
+        /* ===== شبكة البطاقات (3 أعمدة) ===== */
         .grid-3 {
             display: grid;
             grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -661,7 +681,9 @@
                 <span>O</span>
                 <span>E</span>
             </div>
-            <div class="brand-sub">STORE</div>
+            <div class="brand-store-row">
+                <div class="brand-sub">STORE</div>
+            </div>
         </a>
 
         <div class="header-side end">
