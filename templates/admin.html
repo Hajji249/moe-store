@@ -2,135 +2,484 @@
 <html lang="ar" dir="rtl">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>إدارة المتجر | Moe Store</title>
-    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
     <style>
-        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Cairo', sans-serif; }
-        body { background: #090814; color: #f8fafc; max-width: 560px; margin: 0 auto; padding-bottom: 40px; }
+        /* Hallmark · v2.0.0 · stamp: Moe Store admin.html · theme: obsidian-plum · genre: utilitarian */
+        /* Critique: unified admin dashboard with solid obsidian-plum tokens (#6b2163 on #070711), removed purple-to-blue gradients and emoji UI chrome, enhanced service logo edit form with current & live preview, enforced :focus-visible, overflow-x:clip, and reduced-motion. */
+
+        :root {
+            --bg-page: #070711;
+            --bg-surface: #121224;
+            --bg-surface-hover: #191933;
+            --bg-hero: #171024;
+            --border-subtle: #261e36;
+            --border-strong: #42315c;
+
+            --text-primary: #f8fafc;
+            --text-secondary: #cbd5e1;
+            --text-muted: #94a3b8;
+
+            --accent: #6b2163;
+            --accent-hover: #53194d;
+            --accent-ink: #ffffff;
+            --accent-soft: rgba(107, 33, 99, 0.22);
+
+            --success-bg: #0f2419;
+            --success-border: #1e6b43;
+            --success-text: #86efac;
+            --success-btn: #16a34a;
+
+            --error-bg: #2a1215;
+            --error-border: #7f1d1d;
+            --error-text: #fca5a5;
+            --error-btn: #dc2626;
+
+            --warn-bg: #2a210f;
+            --warn-border: #854d0e;
+            --warn-text: #fde047;
+
+            --font-body: 'IBM Plex Sans Arabic', system-ui, -apple-system, sans-serif;
+            --radius-sm: 8px;
+            --radius-md: 12px;
+            --radius-lg: 16px;
+            --ease-fast: 150ms cubic-bezier(0.2, 0, 0, 1);
+        }
+
+        *, *::before, *::after {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: var(--font-body);
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        html, body {
+            overflow-x: clip;
+            background-color: var(--bg-page);
+            color: var(--text-primary);
+            font-size: 14px;
+            line-height: 1.5;
+        }
+
+        body {
+            max-width: 560px;
+            margin-inline: auto;
+            padding-bottom: 40px;
+            min-height: 100vh;
+            border-inline: 1px solid var(--border-subtle);
+        }
+
+        :focus-visible {
+            outline: 2px solid var(--accent);
+            outline-offset: 2px;
+        }
+
         header {
-            display: flex; justify-content: space-between; align-items: center;
-            padding: 14px 16px; border-bottom: 1px solid #241f46; background: #131126;
-            position: sticky; top: 0; z-index: 30;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 14px 16px;
+            border-bottom: 1px solid var(--border-subtle);
+            background-color: var(--bg-page);
+            position: sticky;
+            top: 0;
+            z-index: 30;
         }
-        header h1 { font-size: 16px; color: #c4b5fd; }
-        .header-links { display: flex; gap: 12px; align-items: center; }
-        .header-links a { font-size: 12px; text-decoration: none; font-weight: 700; }
-        .visit { color: #60a5fa; }
-        .logout { color: #fca5a5; }
-        .stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; padding: 12px 14px 8px; }
-        .stat { background: #131126; border: 1px solid #241f46; border-radius: 12px; padding: 9px 4px; text-align: center; }
-        .stat b { font-size: 16px; color: #a78bfa; display: block; }
-        .stat span { font-size: 10px; color: #94a3b8; }
+
+        header h1 {
+            font-size: 16px;
+            font-weight: 700;
+            color: var(--text-primary);
+        }
+
+        .header-links {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+        }
+
+        .header-links a {
+            font-size: 12px;
+            text-decoration: none;
+            font-weight: 600;
+            padding: 5px 10px;
+            border-radius: var(--radius-sm);
+            border: 1px solid var(--border-subtle);
+            background-color: var(--bg-surface);
+        }
+
+        .visit {
+            color: var(--text-primary);
+        }
+
+        .logout {
+            color: var(--error-text);
+            border-color: var(--error-border) !important;
+            background-color: var(--error-bg) !important;
+        }
+
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(4, minmax(0, 1fr));
+            gap: 8px;
+            padding: 12px 14px 8px;
+        }
+
+        .stat {
+            background-color: var(--bg-surface);
+            border: 1px solid var(--border-subtle);
+            border-radius: var(--radius-md);
+            padding: 10px 4px;
+            text-align: center;
+        }
+
+        .stat b {
+            font-size: 17px;
+            color: var(--text-primary);
+            display: block;
+        }
+
+        .stat span {
+            font-size: 10.5px;
+            color: var(--text-muted);
+        }
+
         .tabs {
-            display: flex; gap: 6px; padding: 8px 14px 12px; overflow-x: auto;
-            position: sticky; top: 52px; background: #090814; z-index: 20;
+            display: flex;
+            gap: 6px;
+            padding: 8px 14px 12px;
+            overflow-x: auto;
+            position: sticky;
+            top: 56px;
+            background-color: var(--bg-page);
+            z-index: 20;
             scrollbar-width: none;
+            border-bottom: 1px solid var(--border-subtle);
         }
-        .tabs::-webkit-scrollbar { display: none; }
+
+        .tabs::-webkit-scrollbar {
+            display: none;
+        }
+
         .tab-btn {
-            flex: 0 0 auto; padding: 8px 13px; border-radius: 10px; border: 1px solid #241f46;
-            background: #131126; color: #94a3b8; font-size: 12px; font-weight: 700; cursor: pointer;
+            flex: 0 0 auto;
+            padding: 8px 13px;
+            border-radius: var(--radius-sm);
+            border: 1px solid var(--border-subtle);
+            background-color: var(--bg-surface);
+            color: var(--text-secondary);
+            font-size: 12px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background-color var(--ease-fast), border-color var(--ease-fast), color var(--ease-fast);
         }
+
         .tab-btn.active {
-            background: linear-gradient(90deg, #7c3aed, #2563eb); color: #fff; border-color: transparent;
+            background-color: var(--accent);
+            color: var(--accent-ink);
+            border-color: var(--accent);
         }
-        .tab-pane { display: none; }
-        .tab-pane.active { display: block; }
-        .box { margin: 0 14px 14px; padding: 14px; background: #131126; border: 1px solid #241f46; border-radius: 16px; }
-        .box h2 { font-size: 14px; margin-bottom: 12px; border-right: 4px solid #7c3aed; padding-right: 8px; }
-        .alert { margin: 8px 14px; padding: 10px 12px; border-radius: 10px; font-size: 12px; background: rgba(34,197,94,0.15); border: 1px solid #22c55e; color: #86efac; }
-        .alert.error { background: rgba(239,68,68,0.15); border-color: #ef4444; color: #fca5a5; }
-        .item { padding: 11px 0; border-bottom: 1px solid rgba(255,255,255,0.06); font-size: 12.5px; }
-        .item:last-child { border-bottom: none; }
-        .row { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
-        .actions { display: flex; gap: 6px; margin-top: 8px; flex-wrap: wrap; }
+
+        .tab-pane {
+            display: none;
+            padding-top: 12px;
+        }
+
+        .tab-pane.active {
+            display: block;
+        }
+
+        .box {
+            margin: 0 14px 14px;
+            padding: 14px;
+            background-color: var(--bg-surface);
+            border: 1px solid var(--border-subtle);
+            border-radius: var(--radius-lg);
+        }
+
+        .box h2 {
+            font-size: 14px;
+            font-weight: 700;
+            margin-bottom: 12px;
+            border-right: 3px solid var(--accent);
+            padding-right: 9px;
+            color: var(--text-primary);
+        }
+
+        .alert {
+            margin: 10px 14px 0;
+            padding: 10px 12px;
+            border-radius: var(--radius-sm);
+            font-size: 12.5px;
+            background-color: var(--success-bg);
+            border: 1px solid var(--success-border);
+            color: var(--success-text);
+        }
+
+        .alert.error {
+            background-color: var(--error-bg);
+            border-color: var(--error-border);
+            color: var(--error-text);
+        }
+
+        .item {
+            padding: 12px 0;
+            border-bottom: 1px solid var(--border-subtle);
+            font-size: 12.5px;
+        }
+
+        .item:last-child {
+            border-bottom: none;
+            padding-bottom: 2px;
+        }
+
+        .row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .actions {
+            display: flex;
+            gap: 6px;
+            margin-top: 8px;
+            flex-wrap: wrap;
+        }
+
         .btn {
-            border: none; border-radius: 8px; padding: 6px 11px; font-size: 11px;
-            font-weight: 700; cursor: pointer; text-decoration: none; color: #fff;
+            border: none;
+            border-radius: var(--radius-sm);
+            padding: 6px 11px;
+            font-size: 11.5px;
+            font-weight: 600;
+            cursor: pointer;
+            text-decoration: none;
+            color: #ffffff;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            transition: opacity var(--ease-fast), transform var(--ease-fast);
         }
-        .btn-approve { background: #16a34a; }
-        .btn-reject { background: #dc2626; }
-        .btn-edit { background: #2563eb; }
-        .btn-hide { background: #475569; }
-        .btn-save { background: #7c3aed; width: 100%; padding: 9px; font-size: 12px; margin-top: 4px; }
-        .btn-add { width: 100%; background: linear-gradient(90deg, #7c3aed, #2563eb); padding: 10px; font-size: 13px; }
-        .badge { font-size: 10px; padding: 2px 8px; border-radius: 99px; background: rgba(234,179,8,0.18); color: #fde047; }
-        .badge.ok { background: rgba(34,197,94,0.2); color: #86efac; }
-        .badge.no { background: rgba(239,68,68,0.2); color: #fca5a5; }
+
+        .btn:active {
+            transform: translateY(1px);
+        }
+
+        .btn-approve { background-color: var(--success-btn); }
+        .btn-reject { background-color: var(--error-btn); }
+        .btn-edit { background-color: var(--bg-surface-hover); border: 1px solid var(--border-strong); color: var(--text-primary); }
+        .btn-hide { background-color: #334155; }
+        .btn-save { background-color: var(--accent); width: 100%; padding: 9px; font-size: 12.5px; margin-top: 4px; }
+        .btn-add { width: 100%; background-color: var(--accent); padding: 10px; font-size: 13px; }
+
+        .btn-save:hover, .btn-add:hover {
+            background-color: var(--accent-hover);
+        }
+
+        .badge {
+            font-size: 10px;
+            font-weight: 600;
+            padding: 2px 8px;
+            border-radius: 6px;
+            background-color: var(--warn-bg);
+            border: 1px solid var(--warn-border);
+            color: var(--warn-text);
+            white-space: nowrap;
+        }
+
+        .badge.ok {
+            background-color: var(--success-bg);
+            border-color: var(--success-border);
+            color: var(--success-text);
+        }
+
+        .badge.no {
+            background-color: var(--error-bg);
+            border-color: var(--error-border);
+            color: var(--error-text);
+        }
+
         input, select {
-            width: 100%; padding: 9px 10px; margin-bottom: 8px; border-radius: 10px;
-            border: 1px solid #241f46; background: #0d0b1a; color: #fff; font-size: 12.5px; outline: none;
+            width: 100%;
+            padding: 9px 10px;
+            margin-bottom: 8px;
+            border-radius: var(--radius-sm);
+            border: 1px solid var(--border-strong);
+            background-color: var(--bg-page);
+            color: var(--text-primary);
+            font-size: 13px;
         }
-        input:focus, select:focus { border-color: #7c3aed; }
+
+        input:focus, select:focus {
+            border-color: var(--accent);
+        }
+
         .edit-form {
-            display: none; margin-top: 10px; padding: 10px; border-radius: 12px;
-            background: #0d0b1a; border: 1px solid #2e265a;
+            display: none;
+            margin-top: 10px;
+            padding: 12px;
+            border-radius: var(--radius-md);
+            background-color: var(--bg-page);
+            border: 1px solid var(--border-strong);
         }
-        .edit-form.open { display: block; }
-        .edit-form label { display: block; font-size: 10.5px; color: #94a3b8; margin-bottom: 3px; }
-        .inline-bal { display: flex; gap: 6px; margin-top: 8px; }
+
+        .edit-form.open {
+            display: block;
+        }
+
+        .edit-form label {
+            display: block;
+            font-size: 11px;
+            font-weight: 600;
+            color: var(--text-secondary);
+            margin-bottom: 4px;
+        }
+
+        .inline-bal {
+            display: flex;
+            gap: 6px;
+            margin-top: 8px;
+        }
+
         .inline-bal input { margin-bottom: 0; }
         .inline-bal select { margin-bottom: 0; width: 110px; flex-shrink: 0; }
-        .ltr { direction: ltr; unicode-bidi: isolate; display: inline-block; }
-        .srv-thumb {
-            width: 34px; height: 34px; border-radius: 9px; object-fit: cover;
-            border: 1px solid #312661; vertical-align: middle; margin-left: 6px;
+
+        .ltr {
+            direction: ltr;
+            unicode-bidi: isolate;
+            display: inline-block;
         }
-        .srv-info { display: flex; align-items: center; }
-        .field-label { display: block; font-size: 11px; color: #94a3b8; margin-bottom: 4px; }
+
+        .srv-thumb {
+            width: 40px;
+            height: 40px;
+            border-radius: 9px;
+            object-fit: cover;
+            border: 1px solid var(--border-strong);
+            margin-left: 8px;
+            flex-shrink: 0;
+        }
+
+        .srv-info {
+            display: flex;
+            align-items: center;
+            min-width: 0;
+        }
+
+        .logo-preview-box {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 8px;
+            margin-bottom: 8px;
+            border-radius: var(--radius-sm);
+            background-color: var(--bg-surface);
+            border: 1px solid var(--border-subtle);
+        }
+
+        .logo-preview-box img {
+            width: 56px;
+            height: 56px;
+            border-radius: 9px;
+            object-fit: cover;
+            border: 1px solid var(--border-strong);
+        }
+
+        .logo-preview-box span {
+            font-size: 11.5px;
+            color: var(--text-muted);
+        }
+
+        .field-label {
+            display: block;
+            font-size: 11.5px;
+            font-weight: 600;
+            color: var(--text-secondary);
+            margin-bottom: 4px;
+        }
 
         /* ===== مجلدات الباقات (Accordion) ===== */
         .pkg-group {
-            border: 1px solid #2e265a;
-            border-radius: 13px;
+            border: 1px solid var(--border-strong);
+            border-radius: var(--radius-md);
             margin-bottom: 10px;
             overflow: hidden;
-            background: #0d0b1a;
+            background-color: var(--bg-page);
         }
+
         .pkg-group-header {
             width: 100%;
-            background: #1a1633;
+            background-color: var(--bg-surface-hover);
             border: none;
-            color: #fff;
+            color: var(--text-primary);
             padding: 12px 13px;
             display: flex;
             justify-content: space-between;
             align-items: center;
             cursor: pointer;
             font-size: 13px;
-            font-weight: 800;
+            font-weight: 700;
             text-align: right;
         }
+
         .pkg-group-header .group-meta {
             display: flex;
             align-items: center;
             gap: 8px;
         }
+
         .pkg-count {
             font-size: 10.5px;
-            font-weight: 700;
+            font-weight: 600;
             padding: 2px 9px;
-            border-radius: 99px;
-            background: rgba(124, 58, 237, 0.25);
-            color: #c4b5fd;
+            border-radius: 6px;
+            background-color: var(--accent-soft);
+            border: 1px solid var(--border-strong);
+            color: var(--text-primary);
         }
+
         .pkg-arrow {
-            font-size: 12px;
-            color: #94a3b8;
-            transition: transform 0.2s ease;
+            font-size: 11px;
+            color: var(--text-muted);
+            transition: transform var(--ease-fast);
         }
+
         .pkg-group.open .pkg-arrow {
             transform: rotate(180deg);
-            color: #38bdf8;
+            color: var(--text-primary);
         }
+
         .pkg-group-body {
             display: none;
             padding: 4px 12px 8px;
-            border-top: 1px solid rgba(255, 255, 255, 0.06);
+            border-top: 1px solid var(--border-subtle);
         }
+
         .pkg-group.open .pkg-group-body {
             display: block;
+        }
+
+        .meta-line {
+            font-size: 11px;
+            color: var(--text-muted);
+            margin-top: 2px;
+        }
+
+        .price-line {
+            color: var(--text-primary);
+            font-weight: 700;
+            margin-top: 3px;
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            *, *::before, *::after {
+                transition-duration: 0.01ms !important;
+            }
         }
     </style>
 </head>
@@ -138,7 +487,7 @@
     <header>
         <h1>لوحة تحكم Moe Store</h1>
         <div class="header-links">
-            <a href="{{ url_for('home') }}" class="visit" target="_blank">المتجر ↗</a>
+            <a href="{{ url_for('home') }}" class="visit" target="_blank">المتجر</a>
             <a href="{{ url_for('admin_logout') }}" class="logout">خروج</a>
         </div>
     </header>
@@ -159,16 +508,16 @@
     </div>
 
     <div class="tabs">
-        <button class="tab-btn {{ 'active' if active_tab == 'product_orders' else '' }}" onclick="openTab('product_orders', this)">طلبات المنتجات</button>
-        <button class="tab-btn {{ 'active' if active_tab == 'orders' else '' }}" onclick="openTab('orders', this)">طلبات الشحن</button>
-        <button class="tab-btn {{ 'active' if active_tab == 'categories' else '' }}" onclick="openTab('categories', this)">الأقسام</button>
-        <button class="tab-btn {{ 'active' if active_tab == 'services' else '' }}" onclick="openTab('services', this)">الخدمات/الألعاب</button>
-        <button class="tab-btn {{ 'active' if active_tab == 'packages' else '' }}" onclick="openTab('packages', this)">الباقات</button>
-        <button class="tab-btn {{ 'active' if active_tab == 'users' else '' }}" onclick="openTab('users', this)">المستخدمين</button>
-        <button class="tab-btn {{ 'active' if active_tab == 'payments' else '' }}" onclick="openTab('payments', this)">طرق الدفع</button>
+        <button type="button" class="tab-btn {{ 'active' if active_tab == 'product_orders' else '' }}" onclick="openTab('product_orders', this)">طلبات المنتجات</button>
+        <button type="button" class="tab-btn {{ 'active' if active_tab == 'orders' else '' }}" onclick="openTab('orders', this)">طلبات الشحن</button>
+        <button type="button" class="tab-btn {{ 'active' if active_tab == 'categories' else '' }}" onclick="openTab('categories', this)">الأقسام</button>
+        <button type="button" class="tab-btn {{ 'active' if active_tab == 'services' else '' }}" onclick="openTab('services', this)">الخدمات/الألعاب</button>
+        <button type="button" class="tab-btn {{ 'active' if active_tab == 'packages' else '' }}" onclick="openTab('packages', this)">الباقات</button>
+        <button type="button" class="tab-btn {{ 'active' if active_tab == 'users' else '' }}" onclick="openTab('users', this)">المستخدمين</button>
+        <button type="button" class="tab-btn {{ 'active' if active_tab == 'payments' else '' }}" onclick="openTab('payments', this)">طرق الدفع</button>
     </div>
 
-    <!-- 0. طلبات شراء المنتجات (المخصومة من المحفظة) -->
+    <!-- 0. طلبات شراء المنتجات -->
     <div id="tab-product_orders" class="tab-pane {{ 'active' if active_tab == 'product_orders' else '' }}">
         <div class="box">
             <h2>طلبات المنتجات ({{ orders|length }})</h2>
@@ -178,29 +527,29 @@
                     <div class="row">
                         <div>
                             <b>#{{ o.id }} — {{ o.service_name }} ({{ o.package_name }})</b>
-                            <div style="font-size:11px; color:#94a3b8;">العميل: {{ o.full_name }} • <span class="ltr">{{ o.phone }}</span></div>
-                            <div style="font-size:11.5px; color:#e2e8f0; margin-top:2px;">
-                                الآيدي / الحساب: <b class="ltr">{{ o.target_info }}</b>
-                                <button type="button" class="btn btn-edit" style="padding:2px 7px; font-size:10px;" onclick="navigator.clipboard.writeText('{{ o.target_info }}')">نسخ</button>
+                            <div class="meta-line">العميل: {{ o.full_name }} | <span class="ltr">{{ o.phone }}</span></div>
+                            <div class="meta-line" style="color:var(--text-secondary);">
+                                المعرف / الحساب: <b class="ltr" style="color:var(--text-primary);">{{ o.target_info }}</b>
+                                <button type="button" class="btn btn-edit" style="padding:2px 7px; font-size:10px; margin-right:4px;" onclick="navigator.clipboard.writeText('{{ o.target_info }}')">نسخ</button>
                             </div>
-                            <div style="color:#a78bfa; font-weight:700; margin-top:2px;"><span class="ltr">{{ "{:,}".format(o.price_amount) }} SDG</span></div>
+                            <div class="price-line"><span class="ltr">{{ "{:,}".format(o.price_amount) }} SDG</span></div>
                         </div>
                         <span class="badge {{ 'ok' if o.status == 'مكتمل' else ('no' if 'مرفوض' in o.status else '') }}">{{ o.status }}</span>
                     </div>
                     {% if o.status == 'قيد التنفيذ' %}
                     <div class="actions">
                         <form method="POST" action="{{ url_for('admin_order_action', order_id=o.id, action='complete') }}">
-                            <button type="submit" class="btn btn-approve">✔ تم التنفيذ</button>
+                            <button type="submit" class="btn btn-approve">تم التنفيذ</button>
                         </form>
                         <form method="POST" action="{{ url_for('admin_order_action', order_id=o.id, action='refund') }}" onsubmit="return confirm('رفض الطلب وإرجاع المبلغ لمحفظة العميل؟')">
-                            <button type="submit" class="btn btn-reject">✖ رفض واسترداد</button>
+                            <button type="submit" class="btn btn-reject">رفض واسترداد</button>
                         </form>
                     </div>
                     {% endif %}
                 </div>
                 {% endfor %}
             {% else %}
-                <p style="font-size:12px; color:#94a3b8; text-align:center;">لا توجد طلبات منتجات بعد</p>
+                <p style="font-size:12px; color:var(--text-muted); text-align:center;">لا توجد طلبات منتجات بعد</p>
             {% endif %}
         </div>
     </div>
@@ -215,40 +564,40 @@
                     <div class="row">
                         <div>
                             <b>{{ tx.full_name }}</b> (<span class="ltr">{{ tx.phone }}</span>)
-                            <div style="color:#a78bfa; font-weight:700;"><span class="ltr">{{ "{:,}".format(tx.amount) }} SDG</span></div>
-                            <div style="font-size:10.5px; color:#94a3b8;">{{ tx.note }}</div>
+                            <div class="price-line"><span class="ltr">{{ "{:,}".format(tx.amount) }} SDG</span></div>
+                            <div class="meta-line">{{ tx.note }}</div>
                         </div>
                         <span class="badge {{ 'ok' if tx.status == 'مقبول' else ('no' if tx.status == 'مرفوض' else '') }}">{{ tx.status }}</span>
                     </div>
                     <div class="actions">
                         {% if tx.receipt %}
-                        <a class="btn btn-edit" href="{{ url_for('static', filename='receipts/' + tx.receipt) }}" target="_blank">📎 الإشعار</a>
+                        <a class="btn btn-edit" href="{{ url_for('static', filename='receipts/' + tx.receipt) }}" target="_blank">عرض الإشعار</a>
                         {% endif %}
                         {% if tx.status == 'قيد المراجعة' %}
                         <form method="POST" action="{{ url_for('admin_tx_action', tx_id=tx.id, action='approve') }}">
-                            <button type="submit" class="btn btn-approve">✔ قبول وشحن</button>
+                            <button type="submit" class="btn btn-approve">قبول وشحن</button>
                         </form>
                         <form method="POST" action="{{ url_for('admin_tx_action', tx_id=tx.id, action='reject') }}">
-                            <button type="submit" class="btn btn-reject">✖ رفض</button>
+                            <button type="submit" class="btn btn-reject">رفض</button>
                         </form>
                         {% endif %}
                     </div>
                 </div>
                 {% endfor %}
             {% else %}
-                <p style="font-size:12px; color:#94a3b8; text-align:center;">لا توجد طلبات شحن بعد</p>
+                <p style="font-size:12px; color:var(--text-muted); text-align:center;">لا توجد طلبات شحن بعد</p>
             {% endif %}
         </div>
     </div>
 
-    <!-- 2. الأقسام الرئيسية (مع الإظهار والإخفاء) -->
+    <!-- 2. الأقسام الرئيسية -->
     <div id="tab-categories" class="tab-pane {{ 'active' if active_tab == 'categories' else '' }}">
         <div class="box">
             <h2>إضافة قسم رئيسي</h2>
             <form method="POST" action="{{ url_for('admin_add_category') }}">
                 <input type="text" name="name" placeholder="اسم القسم (مثال: خدمات إلكترونية)" required>
-                <input type="text" name="icon" placeholder="إيموجي الأيقونة (مثال: 🌐)" value="🌐">
-                <button type="submit" class="btn btn-add">+ إضافة قسم</button>
+                <input type="text" name="icon" placeholder="أيقونة نصية اختيارية" value="">
+                <button type="submit" class="btn btn-add">إضافة قسم</button>
             </form>
         </div>
         <div class="box">
@@ -257,7 +606,7 @@
             <div class="item">
                 <div class="row">
                     <span>
-                        {{ c.icon }} <b>{{ c.name }}</b>
+                        <b>{{ c.name }}</b>
                         <span class="badge {{ 'ok' if c.is_active else 'no' }}">{{ 'ظاهر' if c.is_active else 'مخفي' }}</span>
                     </span>
                     <div class="actions" style="margin-top:0;">
@@ -266,7 +615,7 @@
                                 {{ 'إخفاء' if c.is_active else 'إظهار' }}
                             </button>
                         </form>
-                        <button type="button" class="btn btn-edit" onclick="toggleEdit('cat-{{ c.id }}')">✎ تعديل</button>
+                        <button type="button" class="btn btn-edit" onclick="toggleEdit('cat-{{ c.id }}')">تعديل</button>
                         <form method="POST" action="{{ url_for('admin_delete_category', cid=c.id) }}" onsubmit="return confirm('حذف هذا القسم سيحذف كل الخدمات والباقات بداخله. متأكد؟')">
                             <button type="submit" class="btn btn-reject">حذف</button>
                         </form>
@@ -275,7 +624,7 @@
                 <form id="cat-{{ c.id }}" class="edit-form" method="POST" action="{{ url_for('admin_edit_category', cid=c.id) }}">
                     <label>اسم القسم</label>
                     <input type="text" name="name" value="{{ c.name }}" required>
-                    <label>الأيقونة (إيموجي)</label>
+                    <label>الأيقونة</label>
                     <input type="text" name="icon" value="{{ c.icon }}">
                     <button type="submit" class="btn btn-save">حفظ التعديل</button>
                 </form>
@@ -284,10 +633,10 @@
         </div>
     </div>
 
-    <!-- 3. الألعاب والخدمات (مع إعدادات الرصيد + رفع الشعار + الإظهار والإخفاء) -->
+    <!-- 3. الألعاب والخدمات (مع معاينة وتغيير الشعار) -->
     <div id="tab-services" class="tab-pane {{ 'active' if active_tab == 'services' else '' }}">
         <div class="box">
-            <h2>إعدادات رصيد كل الشبكات (زين • سوداني • MTN)</h2>
+            <h2>إعدادات رصيد كل الشبكات (زين وسوداني وMTN)</h2>
             <form method="POST" action="{{ url_for('admin_airtime_settings') }}">
                 <label class="field-label">حالة الخدمة في المتجر</label>
                 <select name="airtime_active">
@@ -306,18 +655,19 @@
             <h2>إضافة لعبة / خدمة جديدة</h2>
             <form method="POST" action="{{ url_for('admin_add_service') }}" enctype="multipart/form-data">
                 <select name="category_id" required>
-                    {% for c in categories %}<option value="{{ c.id }}">{{ c.icon }} {{ c.name }}</option>{% endfor %}
+                    {% for c in categories %}<option value="{{ c.id }}">{{ c.name }}</option>{% endfor %}
                 </select>
                 <input type="text" name="name" placeholder="اسم اللعبة/الخدمة (مثال: ببجي موبايل)" required>
                 <input type="text" name="badge" placeholder="وسم اختياري (مثال: الأكثر طلباً)">
-                <input type="text" name="icon" placeholder="إيموجي احتياطي (مثال: 🔥)" value="🔥">
-                <label class="field-label">شعار اللعبة/الخدمة (اختياري: PNG / JPG / WEBP / SVG)</label>
+                <input type="text" name="icon" placeholder="أيقونة احتياطية" value="">
+                <label class="field-label">صورة / شعار اللعبة (PNG / JPG / WEBP / SVG)</label>
                 <input type="file" name="logo" accept="image/*">
-                <button type="submit" class="btn btn-add">+ إضافة لعبة / خدمة</button>
+                <button type="submit" class="btn btn-add">إضافة لعبة / خدمة</button>
             </form>
         </div>
+
         <div class="box">
-            <h2>الخدمات الحالية ({{ services|length }})</h2>
+            <h2>الخدمات الحالية وتغيير الصور ({{ services|length }})</h2>
             {% for s in services %}
             <div class="item">
                 <div class="row">
@@ -325,12 +675,12 @@
                         {% if s.logo %}
                         <img class="srv-thumb" src="{{ url_for('static', filename='logos/' + s.logo) }}" alt="{{ s.name }}">
                         {% else %}
-                        <span style="font-size:20px; margin-left:6px;">{{ s.icon }}</span>
+                        <div class="srv-thumb" style="display:flex;align-items:center;justify-content:center;background:var(--bg-hero);color:var(--text-primary);font-weight:700;">{{ s.name[:1] }}</div>
                         {% endif %}
                         <div>
                             <b>{{ s.name }}</b>
                             <span class="badge {{ 'ok' if s.is_active else 'no' }}">{{ 'ظاهرة' if s.is_active else 'مخفية' }}</span>
-                            <div style="font-size:10.5px; color:#94a3b8;">القسم: {{ s.category_name }} {% if s.badge %}• {{ s.badge }}{% endif %}</div>
+                            <div class="meta-line">القسم: {{ s.category_name }}{% if s.badge %} | {{ s.badge }}{% endif %}</div>
                         </div>
                     </div>
                     <div class="actions" style="margin-top:0;">
@@ -339,17 +689,27 @@
                                 {{ 'إخفاء' if s.is_active else 'إظهار' }}
                             </button>
                         </form>
-                        <button type="button" class="btn btn-edit" onclick="toggleEdit('srv-{{ s.id }}')">✎ تعديل</button>
+                        <button type="button" class="btn btn-edit" onclick="toggleEdit('srv-{{ s.id }}')">تعديل / صورة</button>
                         <form method="POST" action="{{ url_for('admin_delete_service', sid=s.id) }}" onsubmit="return confirm('حذف هذه الخدمة وباقاتها؟')">
                             <button type="submit" class="btn btn-reject">حذف</button>
                         </form>
                     </div>
                 </div>
                 <form id="srv-{{ s.id }}" class="edit-form" method="POST" action="{{ url_for('admin_edit_service', sid=s.id) }}" enctype="multipart/form-data">
+                    <label>الصورة الحالية / اختيار صورة جديدة</label>
+                    <div class="logo-preview-box">
+                        <img id="preview-srv-{{ s.id }}"
+                             src="{{ url_for('static', filename='logos/' + s.logo) if s.logo else '' }}"
+                             alt="{{ s.name }}"
+                             style="{{ '' if s.logo else 'display:none;' }}">
+                        <span id="preview-text-{{ s.id }}">{{ 'اختر صورة بالأسفل لاستبدال الصورة الحالية' if s.logo else 'لا توجد صورة مرفوعة حالياً' }}</span>
+                    </div>
+                    <input type="file" name="logo" accept="image/*" onchange="previewServiceLogo(this, 'preview-srv-{{ s.id }}', 'preview-text-{{ s.id }}')">
+
                     <label>نقل إلى قسم</label>
                     <select name="category_id" required>
                         {% for c in categories %}
-                        <option value="{{ c.id }}" {{ 'selected' if c.id == s.category_id else '' }}>{{ c.icon }} {{ c.name }}</option>
+                        <option value="{{ c.id }}" {{ 'selected' if c.id == s.category_id else '' }}>{{ c.name }}</option>
                         {% endfor %}
                     </select>
                     <label>اسم الخدمة</label>
@@ -358,37 +718,35 @@
                     <input type="text" name="badge" value="{{ s.badge or '' }}">
                     <label>الأيقونة الاحتياطية</label>
                     <input type="text" name="icon" value="{{ s.icon }}">
-                    <label>تغيير / رفع شعار جديد (اختياري)</label>
-                    <input type="file" name="logo" accept="image/*">
-                    <button type="submit" class="btn btn-save">حفظ التعديل / النقل</button>
+                    <button type="submit" class="btn btn-save">حفظ التعديلات والصورة</button>
                 </form>
             </div>
             {% endfor %}
         </div>
     </div>
 
-    <!-- 4. الباقات وعروض الشحن (مقسّمة في مجلدات لكل لعبة/خدمة) -->
+    <!-- 4. الباقات وعروض الشحن -->
     <div id="tab-packages" class="tab-pane {{ 'active' if active_tab == 'packages' else '' }}">
         <div class="box">
             <h2>إضافة باقة / عرض شحن</h2>
             <form method="POST" action="{{ url_for('admin_add_package') }}">
                 <select name="service_id" required>
-                    {% for s in services %}<option value="{{ s.id }}">{{ s.icon }} {{ s.name }}</option>{% endfor %}
+                    {% for s in services %}<option value="{{ s.id }}">{{ s.name }}</option>{% endfor %}
                 </select>
                 <input type="text" name="name" placeholder="اسم الباقة (مثال: 60 شدة)" required>
                 <input type="text" name="price" placeholder="السعر (مثال: 1,200 SDG)" required>
                 <input type="text" name="badge" placeholder="وسم اختياري (مثال: فوري)">
-                <button type="submit" class="btn btn-add">+ إضافة باقة</button>
+                <button type="submit" class="btn btn-add">إضافة باقة</button>
             </form>
         </div>
         <div class="box">
             <h2>الباقات حسب اللعبة / الخدمة ({{ packages|length }})</h2>
-            <input type="text" id="pkgSearch" onkeyup="filterPkgGroups()" placeholder="🔍 ابحث باسم اللعبة أو الباقة..." style="margin-bottom:12px;">
+            <input type="text" id="pkgSearch" onkeyup="filterPkgGroups()" placeholder="ابحث باسم اللعبة أو الباقة..." style="margin-bottom:12px;">
 
             {% for service_name, group_pkgs in packages|groupby('service_name') %}
             <div class="pkg-group" data-group-name="{{ service_name|lower }}">
                 <button type="button" class="pkg-group-header" onclick="togglePkgGroup(this)">
-                    <span>📁 {{ service_name }}</span>
+                    <span>{{ service_name }}</span>
                     <span class="group-meta">
                         <span class="pkg-count">{{ group_pkgs|length }} باقات</span>
                         <span class="pkg-arrow">▼</span>
@@ -401,10 +759,10 @@
                             <div>
                                 <b>{{ p.name }}</b>
                                 {% if p.badge %}<span class="badge" style="margin-right:4px;">{{ p.badge }}</span>{% endif %}
-                                <div style="font-size:11px; color:#a78bfa; font-weight:700;"><span class="ltr">{{ p.price }}</span></div>
+                                <div class="price-line"><span class="ltr">{{ p.price }}</span></div>
                             </div>
                             <div class="actions" style="margin-top:0;">
-                                <button type="button" class="btn btn-edit" onclick="toggleEdit('pkg-{{ p.id }}')">✎ تعديل / نقل</button>
+                                <button type="button" class="btn btn-edit" onclick="toggleEdit('pkg-{{ p.id }}')">تعديل / نقل</button>
                                 <form method="POST" action="{{ url_for('admin_delete_package', pid=p.id) }}" onsubmit="return confirm('حذف هذه الباقة؟')">
                                     <button type="submit" class="btn btn-reject">حذف</button>
                                 </form>
@@ -414,7 +772,7 @@
                             <label>نقل إلى خدمة/لعبة</label>
                             <select name="service_id" required>
                                 {% for s in services %}
-                                <option value="{{ s.id }}" {{ 'selected' if s.id == p.service_id else '' }}>{{ s.icon }} {{ s.name }}</option>
+                                <option value="{{ s.id }}" {{ 'selected' if s.id == p.service_id else '' }}>{{ s.name }}</option>
                                 {% endfor %}
                             </select>
                             <label>اسم الباقة</label>
@@ -430,12 +788,12 @@
                 </div>
             </div>
             {% else %}
-            <p style="font-size:12px; color:#94a3b8; text-align:center;">لا توجد باقات مضافة بعد</p>
+            <p style="font-size:12px; color:var(--text-muted); text-align:center;">لا توجد باقات مضافة بعد</p>
             {% endfor %}
         </div>
     </div>
 
-    <!-- 5. المستخدمين وتعديل الرصيد وكلمة المرور -->
+    <!-- 5. المستخدمين -->
     <div id="tab-users" class="tab-pane {{ 'active' if active_tab == 'users' else '' }}">
         <div class="box">
             <h2>المستخدمين ({{ users|length }})</h2>
@@ -444,15 +802,15 @@
                 <div class="row">
                     <div>
                         <b>{{ u.full_name }}</b>
-                        <div style="font-size:10.5px; color:#94a3b8;"><span class="ltr">{{ u.phone }}</span></div>
+                        <div class="meta-line"><span class="ltr">{{ u.phone }}</span></div>
                     </div>
-                    <b style="color:#c4b5fd;"><span class="ltr">{{ "{:,}".format(u.wallet_balance) }} SDG</span></b>
+                    <b class="price-line"><span class="ltr">{{ "{:,}".format(u.wallet_balance) }} SDG</span></b>
                 </div>
                 <form class="inline-bal" method="POST" action="{{ url_for('admin_user_balance', uid=u.id) }}">
                     <input type="number" name="amount" min="1" placeholder="المبلغ" required>
                     <select name="op">
-                        <option value="add">+ إضافة</option>
-                        <option value="sub">- خصم</option>
+                        <option value="add">إضافة</option>
+                        <option value="sub">خصم</option>
                     </select>
                     <button type="submit" class="btn btn-approve">تنفيذ</button>
                 </form>
@@ -465,7 +823,7 @@
         </div>
     </div>
 
-    <!-- 6. إدارة طرق الدفع اليدوية (مع الإظهار والإخفاء السريع) -->
+    <!-- 6. طرق الدفع اليدوية -->
     <div id="tab-payments" class="tab-pane {{ 'active' if active_tab == 'payments' else '' }}">
         <div class="box">
             <h2>إضافة طريقة دفع يدوية</h2>
@@ -475,7 +833,7 @@
                 <input type="text" name="account_number" placeholder="رقم الحساب / المحفظة" required>
                 <input type="number" name="min_amount" value="500" placeholder="الحد الأدنى للإيداع (SDG)" required>
                 <input type="text" name="instructions" placeholder="تعليمات للعميل (اختياري)">
-                <button type="submit" class="btn btn-add">+ إضافة طريقة دفع</button>
+                <button type="submit" class="btn btn-add">إضافة طريقة دفع</button>
             </form>
         </div>
         <div class="box">
@@ -486,7 +844,7 @@
                     <div>
                         <b>{{ m.name }}</b>
                         <span class="badge {{ 'ok' if m.is_active else 'no' }}">{{ 'مفعّلة' if m.is_active else 'معطّلة' }}</span>
-                        <div style="font-size:11px; color:#94a3b8;">{{ m.account_name }} • <span class="ltr">{{ m.account_number }}</span></div>
+                        <div class="meta-line">{{ m.account_name }} | <span class="ltr">{{ m.account_number }}</span></div>
                     </div>
                     <div class="actions" style="margin-top:0;">
                         <form method="POST" action="{{ url_for('admin_toggle_payment', mid=m.id) }}">
@@ -494,7 +852,7 @@
                                 {{ 'إخفاء' if m.is_active else 'إظهار' }}
                             </button>
                         </form>
-                        <button type="button" class="btn btn-edit" onclick="toggleEdit('pay-{{ m.id }}')">✎ تعديل</button>
+                        <button type="button" class="btn btn-edit" onclick="toggleEdit('pay-{{ m.id }}')">تعديل</button>
                         <form method="POST" action="{{ url_for('admin_delete_payment', mid=m.id) }}" onsubmit="return confirm('حذف طريقة الدفع؟')">
                             <button type="submit" class="btn btn-reject">حذف</button>
                         </form>
@@ -532,6 +890,19 @@
         }
         function toggleEdit(id) {
             document.getElementById(id).classList.toggle('open');
+        }
+        function previewServiceLogo(input, imgId, textId) {
+            const img = document.getElementById(imgId);
+            const text = document.getElementById(textId);
+            if (input.files && input.files[0]) {
+                const reader = new FileReader();
+                reader.onload = e => {
+                    img.src = e.target.result;
+                    img.style.display = 'block';
+                    text.textContent = 'تم اختيار: ' + input.files[0].name;
+                };
+                reader.readAsDataURL(input.files[0]);
+            }
         }
         function togglePkgGroup(btn) {
             btn.closest('.pkg-group').classList.toggle('open');
