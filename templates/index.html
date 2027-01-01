@@ -8,23 +8,24 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
     <style>
-        /* Hallmark · v2.0.0 · stamp: Moe Store (Moestore24.com) · theme: obsidian-amber · genre: utilitarian */
-        /* Critique: removed purple-to-blue gradients, emoji icons, middle-dot meta strings, transition:all, and overflow-x:hidden; enforced :root tokens, :focus-visible, overflow-x:clip, and reduced-motion. */
+        /* Hallmark · v2.0.0 · stamp: Moe Store (Moestore24.com) · theme: obsidian-violet · genre: utilitarian */
+        /* Critique: removed purple-to-blue gradients, emoji icons, middle-dot meta strings, transition:all, and overflow-x:hidden; enforced solid violet :root tokens, :focus-visible, overflow-x:clip, ltr phone bidi fix, and reduced-motion. */
 
         :root {
-            --bg-page: #0d0e11;
-            --bg-surface: #16181d;
-            --bg-surface-hover: #1e2128;
-            --border-subtle: #272b34;
-            --border-strong: #3b414f;
+            --bg-page: #090914;
+            --bg-surface: #131326;
+            --bg-surface-hover: #1b1b36;
+            --border-subtle: #252547;
+            --border-strong: #3b3b6d;
 
-            --text-primary: #f4f5f7;
-            --text-secondary: #a1a7b5;
-            --text-muted: #767d8e;
+            --text-primary: #f8fafc;
+            --text-secondary: #a5b4fc;
+            --text-muted: #94a3b8;
 
-            --accent: #f59e0b;
-            --accent-hover: #d97706;
-            --accent-ink: #0d0e11;
+            /* لون الهوية الأساسي (بنفسجي صريح بدون تدرج) */
+            --accent: #7c3aed;
+            --accent-hover: #6d28d9;
+            --accent-ink: #ffffff;
 
             --success-bg: #0f2419;
             --success-border: #1e6b43;
@@ -375,7 +376,7 @@
             flex-shrink: 0;
         }
 
-        /* ===== الأقسام الدائرية ===== */
+        /* ===== الأقسام ===== */
         .cats-row {
             display: flex;
             gap: 10px;
@@ -643,7 +644,7 @@
             <div class="slide">
                 <div class="slide-text">
                     <h2>اشتراكات رقمية وبطاقات عالمية</h2>
-                    <p>تنفيذ سريع ودعم مباشر عبر واتساب على الرقم +249129999501.</p>
+                    <p>تنفيذ سريع ودعم مباشر عبر واتساب على الرقم <span dir="ltr">+249129999501</span>.</p>
                     <a href="#services" class="slide-cta">اطلب الآن</a>
                 </div>
             </div>
