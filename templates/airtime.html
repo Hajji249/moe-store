@@ -4,7 +4,7 @@
 {% block extra_css %}
 <style>
     /* Hallmark · v2.0.0 · stamp: Moe Store airtime.html · theme: obsidian-plum · genre: utilitarian */
-    /* Critique: unified airtime page with solid obsidian-plum tokens (#6b2163), removed purple-to-blue gradients, emoji icons, middle-dot meta string, and transition:all; enforced :focus-visible and reduced-motion. */
+    /* Critique: unified airtime page with solid obsidian-plum tokens (#6b2163), removed purple-to-blue gradients, emoji icons, middle-dot meta string, and transition:all; added dynamic enabled_networks filtering, enforced :focus-visible and reduced-motion. */
 
     .airtime-page {
         padding: 18px 16px 24px;
@@ -212,25 +212,31 @@
     </div>
 
     <div class="airtime-hero">
-        <span class="airtime-pill">زين وسوداني وMTN</span>
-        <p>اشحن رصيدك لأي شبكة في السودان بالمبلغ الذي تحتاجه فورياً عبر محفظتك في Moe Store</p>
+        <span class="airtime-pill">{{ enabled_networks | join(' - ') }}</span>
+        <p>اشحن رصيدك لأي شبكة متاحة في السودان بالمبلغ الذي تحتاجه فورياً عبر محفظتك في Moe Store</p>
     </div>
 
     <form class="card" method="POST" action="{{ url_for('airtime') }}">
         <span class="step-label">1. اختر الشبكة</span>
         <div class="net-grid">
+            {% if 'زين' in enabled_networks %}
             <div class="net-option">
-                <input type="radio" id="net-zain" name="network" value="زين" checked>
+                <input type="radio" id="net-zain" name="network" value="زين" {{ 'checked' if enabled_networks[0] == 'زين' else '' }}>
                 <label for="net-zain">زين</label>
             </div>
+            {% endif %}
+            {% if 'سوداني' in enabled_networks %}
             <div class="net-option">
-                <input type="radio" id="net-sudani" name="network" value="سوداني">
+                <input type="radio" id="net-sudani" name="network" value="سوداني" {{ 'checked' if enabled_networks[0] == 'سوداني' else '' }}>
                 <label for="net-sudani">سوداني</label>
             </div>
+            {% endif %}
+            {% if 'MTN' in enabled_networks %}
             <div class="net-option">
-                <input type="radio" id="net-mtn" name="network" value="MTN">
+                <input type="radio" id="net-mtn" name="network" value="MTN" {{ 'checked' if enabled_networks[0] == 'MTN' else '' }}>
                 <label for="net-mtn">MTN</label>
             </div>
+            {% endif %}
         </div>
 
         <div class="form-group">
