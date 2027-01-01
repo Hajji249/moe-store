@@ -9,7 +9,7 @@
     <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
     <style>
         /* Hallmark · v2.0.0 · stamp: Moe Store (Moestore24.com) · theme: obsidian-plum · genre: utilitarian */
-        /* Critique: integrated exact MOE STORE 3-bar emblem in CSS, updated :root accent to plum #6b2163 matching logo, fixed RTL/LTR phone bidi, enforced :focus-visible, overflow-x:clip, and reduced-motion. */
+        /* Critique: integrated exact MOE STORE 3-bar emblem in CSS, updated :root accent to plum #6b2163 matching logo, fixed Hero slide clipping and headline scale, removed trailing period after LTR phone number, enforced :focus-visible, overflow-x:clip, and reduced-motion. */
 
         :root {
             --bg-page: #070711;
@@ -240,12 +240,12 @@
 
         .slide {
             display: none;
-            padding: 24px 20px;
-            min-height: 168px;
+            padding: 20px 18px;
+            min-height: auto;
             flex-direction: column;
-            justify-content: center;
+            justify-content: flex-start;
             align-items: flex-start;
-            gap: 10px;
+            gap: 8px;
         }
 
         .slide.active {
@@ -261,9 +261,9 @@
         }
 
         .slide-text h2 {
-            font-size: 23px;
+            font-size: 19px;
             font-weight: 700;
-            line-height: 1.3;
+            line-height: 1.35;
             color: var(--text-primary);
             margin-bottom: 4px;
             overflow-wrap: break-word;
@@ -716,7 +716,7 @@
                 <div class="slide-brand">MOE STORE</div>
                 <div class="slide-text">
                     <h2>كل ما تحتاجه في مكان واحد</h2>
-                    <p>خدمات رقمية بأعلى جودة وأفضل سعر لجميع الشبكات والألعاب.</p>
+                    <p>خدمات رقمية بأعلى جودة وأفضل سعر لجميع الشبكات والألعاب</p>
                     <a href="#services" class="slide-cta">
                         <svg viewBox="0 0 24 24">
                             <circle cx="9" cy="21" r="1"></circle>
@@ -731,7 +731,7 @@
                 <div class="slide-brand">MOE STORE</div>
                 <div class="slide-text">
                     <h2>اشتراكات رقمية وبطاقات عالمية</h2>
-                    <p>تنفيذ سريع ودعم مباشر عبر واتساب على الرقم <span dir="ltr">+249129999501</span>.</p>
+                    <p>تنفيذ سريع ودعم مباشر عبر واتساب على الرقم <span dir="ltr">+249129999501</span></p>
                     <a href="#services" class="slide-cta">
                         <svg viewBox="0 0 24 24">
                             <circle cx="9" cy="21" r="1"></circle>
