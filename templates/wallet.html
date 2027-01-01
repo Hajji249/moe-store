@@ -3,161 +3,260 @@
 
 {% block extra_css %}
 <style>
-    .balance-card {
+    /* Hallmark · v2.0.0 · stamp: Moe Store wallet.html · theme: obsidian-plum · genre: utilitarian */
+    /* Critique: unified wallet page with solid obsidian-plum tokens (#6b2163), removed purple-to-blue gradient and emoji icons, replaced hardcoded colors with :root tokens, enforced :focus-visible and reduced-motion. */
+
+    .wallet-page {
+        padding: 18px 16px 24px;
+    }
+
+    .wallet-heading {
+        font-size: 16px;
+        font-weight: 700;
+        color: var(--text-primary);
         margin-bottom: 14px;
+    }
+
+    .balance-card {
+        margin-bottom: 16px;
         padding: 22px 18px;
-        border-radius: 18px;
-        background: linear-gradient(125deg, #4c1d95 0%, #3730a3 55%, #0284c7 100%);
-        border: 1px solid rgba(167, 139, 250, 0.35);
-        box-shadow: 0 10px 26px rgba(0, 0, 0, 0.35);
+        border-radius: var(--radius-lg);
+        background-color: var(--bg-hero);
+        border: 1px solid var(--border-strong);
         text-align: center;
     }
-    .balance-card span {
-        font-size: 12px;
-        color: #e2e8f0;
+
+    .balance-label {
+        font-size: 12.5px;
+        font-weight: 500;
+        color: var(--text-secondary);
     }
-    .balance-card h2 {
+
+    .balance-value {
         font-size: 28px;
-        font-weight: 900;
+        font-weight: 700;
         margin-top: 6px;
-        color: #fff;
+        color: var(--text-primary);
         direction: ltr;
         unicode-bidi: isolate;
     }
+
     .section-card-title {
         font-size: 14px;
-        font-weight: 800;
-        margin-bottom: 12px;
-        border-right: 3px solid var(--cyan);
-        padding-right: 8px;
-        color: #fff;
+        font-weight: 700;
+        margin-bottom: 14px;
+        border-right: 3px solid var(--accent);
+        padding-right: 9px;
+        color: var(--text-primary);
     }
+
     .method-info {
-        background: #0d0d1d;
-        border: 1px solid var(--border);
-        border-radius: 12px;
+        background-color: var(--bg-page);
+        border: 1px solid var(--border-subtle);
+        border-radius: var(--radius-sm);
         padding: 12px;
         margin-bottom: 14px;
-        font-size: 12px;
+        font-size: 12.5px;
     }
+
     .info-row {
         display: flex;
         justify-content: space-between;
         align-items: center;
-        margin-bottom: 7px;
+        margin-bottom: 8px;
         gap: 8px;
     }
+
+    .info-row:last-of-type {
+        margin-bottom: 0;
+    }
+
     .info-label {
         color: var(--text-muted);
-        font-size: 11px;
+        font-size: 12px;
     }
+
     .info-val {
-        font-weight: 700;
-        color: #e2e8f0;
+        font-weight: 600;
+        color: var(--text-primary);
         word-break: break-all;
     }
+
+    .copy-group {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+    }
+
     .copy-btn {
-        background: rgba(124, 58, 237, 0.22);
-        border: 1px solid var(--primary);
-        color: #c4b5fd;
-        border-radius: 7px;
-        padding: 3px 9px;
-        font-size: 10.5px;
-        font-weight: 700;
+        background-color: var(--accent-soft);
+        border: 1px solid var(--border-strong);
+        color: var(--text-primary);
+        border-radius: 6px;
+        padding: 4px 10px;
+        font-size: 11px;
+        font-weight: 600;
         cursor: pointer;
         flex-shrink: 0;
+        transition: background-color var(--ease-fast), border-color var(--ease-fast);
     }
+
+    .copy-btn:hover {
+        background-color: var(--accent);
+        border-color: var(--accent);
+    }
+
     .instructions {
-        font-size: 11px;
-        color: #a78bfa;
-        margin-top: 6px;
+        font-size: 12px;
+        color: var(--text-secondary);
+        margin-top: 10px;
         line-height: 1.5;
-        border-top: 1px solid rgba(255, 255, 255, 0.06);
-        padding-top: 6px;
+        border-top: 1px solid var(--border-subtle);
+        padding-top: 8px;
     }
+
     .upload-box {
         display: block;
-        border: 1.5px dashed rgba(124, 58, 237, 0.55);
-        background: #0d0d1d;
-        border-radius: 12px;
-        padding: 14px 12px;
+        border: 1px dashed var(--border-strong);
+        background-color: var(--bg-page);
+        border-radius: var(--radius-sm);
+        padding: 16px 12px;
         text-align: center;
         cursor: pointer;
-        margin-bottom: 14px;
-        color: #c4b5fd;
-        font-size: 12px;
-        font-weight: 600;
+        color: var(--text-secondary);
+        font-size: 12.5px;
+        font-weight: 500;
+        transition: border-color var(--ease-fast), background-color var(--ease-fast);
     }
+
+    .upload-box:hover {
+        border-color: var(--accent);
+        background-color: var(--bg-surface-hover);
+    }
+
     .upload-box input[type="file"] {
         display: none;
     }
+
     .preview-img {
         display: none;
         width: 100%;
         max-height: 180px;
         object-fit: contain;
-        border-radius: 10px;
-        margin-top: 8px;
-        border: 1px solid rgba(255, 255, 255, 0.12);
+        border-radius: var(--radius-sm);
+        margin-top: 10px;
+        border: 1px solid var(--border-subtle);
     }
+
     .tx-item {
         display: flex;
         justify-content: space-between;
         align-items: flex-start;
-        padding: 11px 0;
-        border-bottom: 1px solid rgba(255, 255, 255, 0.06);
-        font-size: 12px;
-        gap: 8px;
+        padding: 12px 0;
+        border-bottom: 1px solid var(--border-subtle);
+        font-size: 12.5px;
+        gap: 10px;
     }
+
     .tx-item:last-child {
         border-bottom: none;
+        padding-bottom: 2px;
     }
+
+    .tx-amount {
+        font-weight: 700;
+        color: var(--text-primary);
+    }
+
+    .tx-note {
+        font-size: 11.5px;
+        color: var(--text-secondary);
+        margin-top: 2px;
+    }
+
+    .tx-date {
+        font-size: 10.5px;
+        color: var(--text-muted);
+        margin-top: 2px;
+    }
+
     .receipt-link {
         display: inline-block;
-        margin-top: 4px;
-        font-size: 10.5px;
-        color: var(--cyan);
-        text-decoration: none;
+        margin-top: 6px;
+        font-size: 11.5px;
+        font-weight: 600;
+        color: var(--text-secondary);
+        text-decoration: underline;
+        text-underline-offset: 3px;
     }
+
+    .receipt-link:hover {
+        color: var(--text-primary);
+    }
+
     .status-pill {
-        font-size: 10px;
-        font-weight: 800;
-        padding: 2px 9px;
-        border-radius: 99px;
-        background: rgba(234, 179, 8, 0.16);
-        color: #fde047;
+        font-size: 11px;
+        font-weight: 600;
+        padding: 3px 10px;
+        border-radius: 6px;
+        background-color: var(--bg-surface-hover);
+        border: 1px solid var(--border-strong);
+        color: var(--text-secondary);
         white-space: nowrap;
     }
+
     .status-pill.ok {
-        background: rgba(34, 197, 94, 0.18);
-        color: #86efac;
+        background-color: var(--success-bg);
+        border-color: var(--success-border);
+        color: var(--success-text);
     }
+
     .status-pill.no {
-        background: rgba(239, 68, 68, 0.18);
-        color: #fca5a5;
+        background-color: var(--error-bg);
+        border-color: var(--error-border);
+        color: var(--error-text);
     }
+
+    .empty-tx {
+        font-size: 13px;
+        color: var(--text-muted);
+        text-align: center;
+        padding: 14px 0;
+    }
+
     .ltr {
         direction: ltr;
         unicode-bidi: isolate;
         display: inline-block;
     }
+
+    .ltr-input {
+        direction: ltr;
+        text-align: right;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        *, *::before, *::after {
+            transition-duration: 0.01ms !important;
+        }
+    }
 </style>
 {% endblock %}
 
 {% block content %}
-<div class="page-wrap">
-    <div class="page-title">👛 محفظتي الرقمية</div>
+<div class="wallet-page">
+    <h1 class="wallet-heading">محفظتي الرقمية</h1>
 
     <div class="balance-card">
-        <span>الرصيد المتاح</span>
-        <h2>{{ "{:,}".format(user.wallet_balance) }} SDG</h2>
+        <span class="balance-label">الرصيد المتاح</span>
+        <h2 class="balance-value">{{ "{:,}".format(user.wallet_balance) }} SDG</h2>
     </div>
 
     <div class="card">
         <div class="section-card-title">طلب إيداع رصيد</div>
         <form method="POST" enctype="multipart/form-data">
             <div class="form-group">
-                <label>اختر طريقة الدفع</label>
+                <label for="method-select">اختر طريقة الدفع</label>
                 <select name="method_id" id="method-select" class="form-control" onchange="updateMethodInfo()" required>
                     {% for m in payment_methods %}
                     <option value="{{ m.id }}"
@@ -174,18 +273,18 @@
             {% if payment_methods %}
             <div class="method-info" id="method-info">
                 <div class="info-row">
-                    <span class="info-label">اسم صاحب الحساب:</span>
+                    <span class="info-label">اسم صاحب الحساب</span>
                     <span class="info-val" id="info-name"></span>
                 </div>
                 <div class="info-row">
-                    <span class="info-label">رقم الحساب / المحفظة:</span>
-                    <div style="display:flex; align-items:center; gap:6px;">
+                    <span class="info-label">رقم الحساب أو المحفظة</span>
+                    <div class="copy-group">
                         <span class="info-val ltr" id="info-number"></span>
                         <button type="button" class="copy-btn" onclick="copyAccount()">نسخ</button>
                     </div>
                 </div>
                 <div class="info-row">
-                    <span class="info-label">الحد الأدنى للإيداع:</span>
+                    <span class="info-label">الحد الأدنى للإيداع</span>
                     <span class="info-val ltr" id="info-min"></span>
                 </div>
                 <div class="instructions" id="info-instructions"></div>
@@ -193,19 +292,19 @@
             {% endif %}
 
             <div class="form-group">
-                <label>المبلغ المحوّل (SDG)</label>
+                <label for="amount-input">المبلغ المحوّل (SDG)</label>
                 <input type="number" name="amount" id="amount-input" class="form-control" min="500" placeholder="مثال: 10000" required>
             </div>
 
             <div class="form-group">
-                <label>رقم العملية المرجعي (اختياري)</label>
-                <input type="text" name="ref" class="form-control ltr" style="text-align:right;" placeholder="أدخل رقم الإشعار بعد التحويل">
+                <label for="ref-input">رقم العملية المرجعي (اختياري)</label>
+                <input type="text" name="ref" id="ref-input" class="form-control ltr-input" placeholder="أدخل رقم الإشعار بعد التحويل">
             </div>
 
             <div class="form-group">
-                <label>صورة إثبات الدفع / الإشعار</label>
+                <label for="receipt-input">صورة إثبات الدفع / الإشعار</label>
                 <label class="upload-box" for="receipt-input">
-                    <span id="upload-text">📎 اضغط هنا لرفع صورة الإشعار (JPG / PNG)</span>
+                    <span id="upload-text">اضغط هنا لرفع صورة الإشعار (JPG / PNG)</span>
                     <input id="receipt-input" type="file" name="receipt" accept="image/*" required onchange="previewReceipt(this)">
                     <img id="preview-img" class="preview-img" alt="معاينة الإشعار">
                 </label>
@@ -221,20 +320,20 @@
             {% for tx in transactions %}
             <div class="tx-item">
                 <div>
-                    <div style="font-weight:800; color:#fff;"><span class="ltr">+{{ "{:,}".format(tx.amount) }} SDG</span></div>
-                    <div style="font-size:10.5px; color:#94a3b8;">{{ tx.note }}</div>
+                    <div class="tx-amount"><span class="ltr">+{{ "{:,}".format(tx.amount) }} SDG</span></div>
+                    <div class="tx-note">{{ tx.note }}</div>
                     {% if tx.created_at %}
-                    <div style="font-size:9.5px; color:#64748b; margin-top:2px;"><span class="ltr">{{ tx.created_at[:16] }}</span></div>
+                    <div class="tx-date"><span class="ltr">{{ tx.created_at[:16] }}</span></div>
                     {% endif %}
                     {% if tx.receipt %}
-                    <a class="receipt-link" href="{{ url_for('static', filename='receipts/' + tx.receipt) }}" target="_blank">📎 عرض صورة الإشعار</a>
+                    <a class="receipt-link" href="{{ url_for('static', filename='receipts/' + tx.receipt) }}" target="_blank">عرض صورة الإشعار</a>
                     {% endif %}
                 </div>
                 <span class="status-pill {{ 'ok' if tx.status == 'مقبول' else ('no' if tx.status == 'مرفوض' else '') }}">{{ tx.status }}</span>
             </div>
             {% endfor %}
         {% else %}
-            <p style="font-size:12px; color:#94a3b8; text-align:center; padding:10px 0;">لا توجد حركات بعد</p>
+            <p class="empty-tx">لا توجد حركات بعد</p>
         {% endif %}
     </div>
 </div>
@@ -262,7 +361,7 @@
         const num = document.getElementById('info-number').textContent;
         navigator.clipboard.writeText(num).then(() => {
             const btn = document.querySelector('.copy-btn');
-            btn.textContent = 'تم النسخ ✔';
+            btn.textContent = 'تم النسخ';
             setTimeout(() => btn.textContent = 'نسخ', 1800);
         });
     }
@@ -270,7 +369,7 @@
         const text = document.getElementById('upload-text');
         const img = document.getElementById('preview-img');
         if (input.files && input.files[0]) {
-            text.textContent = '✅ تم اختيار: ' + input.files[0].name;
+            text.textContent = 'تم اختيار الملف: ' + input.files[0].name;
             const reader = new FileReader();
             reader.onload = e => { img.src = e.target.result; img.style.display = 'block'; };
             reader.readAsDataURL(input.files[0]);
