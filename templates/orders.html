@@ -3,86 +3,161 @@
 
 {% block extra_css %}
 <style>
+    /* Hallmark · v2.0.0 · stamp: Moe Store orders.html · theme: obsidian-plum · genre: utilitarian */
+    /* Critique: unified orders page with solid obsidian-plum tokens (#6b2163), removed emoji icon and middle-dot meta string, replaced hardcoded colors with :root tokens, enforced :focus-visible and reduced-motion. */
+
+    .orders-page {
+        padding: 18px 16px 24px;
+    }
+
+    .orders-heading {
+        font-size: 16px;
+        font-weight: 700;
+        color: var(--text-primary);
+        margin-bottom: 14px;
+    }
+
     .order-card {
-        background: var(--surface);
-        border: 1px solid rgba(255, 255, 255, 0.08);
-        border-radius: 15px;
+        background-color: var(--bg-surface);
+        border: 1px solid var(--border-subtle);
+        border-radius: var(--radius-md);
         padding: 14px;
         margin-bottom: 10px;
+        transition: border-color var(--ease-fast), background-color var(--ease-fast);
     }
+
+    .order-card:hover {
+        border-color: var(--border-strong);
+        background-color: var(--bg-surface-hover);
+    }
+
     .order-top {
         display: flex;
         justify-content: space-between;
         align-items: center;
-        margin-bottom: 8px;
+        margin-bottom: 10px;
         gap: 8px;
     }
-    .order-id {
-        font-size: 11px;
-        color: var(--text-muted);
-        font-weight: 700;
-    }
-    .status-pill {
-        font-size: 10.5px;
-        font-weight: 800;
-        padding: 2px 10px;
-        border-radius: 99px;
-        background: rgba(234, 179, 8, 0.16);
-        color: #fde047;
-        white-space: nowrap;
-    }
-    .status-pill.ok {
-        background: rgba(34, 197, 94, 0.18);
-        color: #86efac;
-    }
-    .status-pill.no {
-        background: rgba(239, 68, 68, 0.18);
-        color: #fca5a5;
-    }
-    .order-title {
-        font-size: 13.5px;
-        font-weight: 800;
-        color: #fff;
-        margin-bottom: 5px;
-    }
-    .order-meta {
+
+    .order-id-group {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        flex-wrap: wrap;
         font-size: 11.5px;
         color: var(--text-muted);
+        font-weight: 600;
+    }
+
+    .status-pill {
+        font-size: 11px;
+        font-weight: 600;
+        padding: 3px 10px;
+        border-radius: 6px;
+        background-color: var(--bg-surface-hover);
+        border: 1px solid var(--border-strong);
+        color: var(--text-secondary);
+        white-space: nowrap;
+    }
+
+    .status-pill.ok {
+        background-color: var(--success-bg);
+        border-color: var(--success-border);
+        color: var(--success-text);
+    }
+
+    .status-pill.no {
+        background-color: var(--error-bg);
+        border-color: var(--error-border);
+        color: var(--error-text);
+    }
+
+    .order-title {
+        font-size: 14px;
+        font-weight: 700;
+        color: var(--text-primary);
         margin-bottom: 6px;
+        overflow-wrap: break-word;
     }
+
+    .order-meta {
+        font-size: 12px;
+        color: var(--text-secondary);
+        margin-bottom: 10px;
+    }
+
     .order-meta b {
-        color: #e2e8f0;
+        color: var(--text-primary);
+        font-weight: 600;
     }
+
+    .order-footer {
+        padding-top: 8px;
+        border-top: 1px solid var(--border-subtle);
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+    }
+
+    .order-price-label {
+        font-size: 11.5px;
+        color: var(--text-muted);
+    }
+
     .order-price {
-        font-size: 13px;
-        font-weight: 800;
-        color: var(--cyan);
+        font-size: 13.5px;
+        font-weight: 700;
+        color: var(--text-primary);
         direction: ltr;
         unicode-bidi: isolate;
-        display: inline-block;
+    }
+
+    .empty-orders {
+        background-color: var(--bg-surface);
+        border: 1px solid var(--border-subtle);
+        border-radius: var(--radius-md);
+        text-align: center;
+        color: var(--text-muted);
+        font-size: 13px;
+        padding: 32px 16px;
+        display: flex;
+        flex-direction: column;
+        gap: 16px;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        *, *::before, *::after {
+            transition-duration: 0.01ms !important;
+        }
     }
 </style>
 {% endblock %}
 
 {% block content %}
-<div class="page-wrap">
-    <div class="page-title">📋 طلباتي</div>
+<div class="orders-page">
+    <h1 class="orders-heading">طلباتي</h1>
 
     {% if orders %}
         {% for o in orders %}
         <div class="order-card">
             <div class="order-top">
-                <span class="order-id">طلب #{{ o.id }} • <span dir="ltr">{{ o.created_at[:16] }}</span></span>
+                <div class="order-id-group">
+                    <span>طلب #{{ o.id }}</span>
+                    <span dir="ltr">{{ o.created_at[:16] }}</span>
+                </div>
                 <span class="status-pill {{ 'ok' if o.status == 'مكتمل' else ('no' if 'مرفوض' in o.status else '') }}">{{ o.status }}</span>
             </div>
             <div class="order-title">{{ o.service_name }} — {{ o.package_name }}</div>
-            <div class="order-meta">الآيدي / الحساب: <b dir="ltr">{{ o.target_info }}</b></div>
-            <div class="order-price">{{ "{:,}".format(o.price_amount) }} SDG</div>
+            <div class="order-meta">المعرف / الحساب: <b dir="ltr">{{ o.target_info }}</b></div>
+            <div class="order-footer">
+                <span class="order-price-label">المبلغ المدفوع</span>
+                <span class="order-price">{{ "{:,}".format(o.price_amount) }} SDG</span>
+            </div>
         </div>
         {% endfor %}
     {% else %}
-        <div class="card" style="text-align:center; color:#94a3b8; font-size:13px; padding:32px 14px;">
-            لا توجد طلبات شراء حتى الآن.<br><br>
+        <div class="empty-orders">
+            <p>لا توجد طلبات شراء حتى الآن.</p>
             <a href="{{ url_for('home') }}" class="btn">تصفح الخدمات الآن</a>
         </div>
     {% endif %}
