@@ -9,7 +9,7 @@
     <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
     <style>
         /* Hallmark · v2.0.0 · stamp: Moe Store admin.html · theme: obsidian-plum · genre: utilitarian */
-        /* Critique: unified admin dashboard with solid obsidian-plum tokens (#6b2163 on #070711), removed purple-to-blue gradients and emoji UI chrome, enhanced service logo edit form with current & live preview, enforced :focus-visible, overflow-x:clip, and reduced-motion. */
+        /* Critique: unified admin dashboard with solid obsidian-plum tokens (#6b2163 on #070711), removed purple-to-blue gradients and emoji UI chrome, enhanced airtime & service logo edit forms with current & live preview, added per-network toggles (Zain, Sudani, MTN), enforced :focus-visible, overflow-x:clip, and reduced-motion. */
 
         :root {
             --bg-page: #070711;
@@ -633,16 +633,52 @@
         </div>
     </div>
 
-    <!-- 3. الألعاب والخدمات (مع معاينة وتغيير الشعار) -->
+    <!-- 3. الألعاب والخدمات (مع معاينة وتغيير الشعار + إعدادات الرصيد الكاملة) -->
     <div id="tab-services" class="tab-pane {{ 'active' if active_tab == 'services' else '' }}">
         <div class="box">
             <h2>إعدادات رصيد كل الشبكات (زين وسوداني وMTN)</h2>
-            <form method="POST" action="{{ url_for('admin_airtime_settings') }}">
-                <label class="field-label">حالة الخدمة في المتجر</label>
+            <form method="POST" action="{{ url_for('admin_airtime_settings') }}" enctype="multipart/form-data">
+                <label class="field-label">صورة / شعار بطاقة الرصيد في الرئيسية</label>
+                <div class="logo-preview-box">
+                    <img id="preview-airtime-logo"
+                         src="{{ url_for('static', filename='logos/' + airtime_settings.logo) if airtime_settings.logo else '' }}"
+                         alt="شعار رصيد الشبكات"
+                         style="{{ '' if airtime_settings.logo else 'display:none;' }}">
+                    <span id="preview-airtime-text">{{ 'اختر صورة بالأسفل لاستبدال الشعار الحالي' if airtime_settings.logo else 'لا توجد صورة مرفوعة حالياً' }}</span>
+                </div>
+                <input type="file" name="airtime_logo" accept="image/*" onchange="previewServiceLogo(this, 'preview-airtime-logo', 'preview-airtime-text')">
+
+                <label class="field-label">حالة الخدمة بالكامل في المتجر</label>
                 <select name="airtime_active">
                     <option value="1" {{ 'selected' if airtime_settings.active else '' }}>ظاهرة ومفعّلة</option>
                     <option value="0" {{ 'selected' if not airtime_settings.active else '' }}>مخفية مؤقتاً</option>
                 </select>
+
+                <label class="field-label">تفعيل / إخفاء كل شبكة على حدة</label>
+                <div style="display:grid; grid-template-columns:repeat(3,1fr); gap:8px; margin-bottom:10px;">
+                    <div>
+                        <label style="font-size:11px; color:var(--text-muted); display:block; margin-bottom:4px;">زين</label>
+                        <select name="airtime_zain">
+                            <option value="1" {{ 'selected' if airtime_settings.zain else '' }}>مفعّلة</option>
+                            <option value="0" {{ 'selected' if not airtime_settings.zain else '' }}>مخفية</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label style="font-size:11px; color:var(--text-muted); display:block; margin-bottom:4px;">سوداني</label>
+                        <select name="airtime_sudani">
+                            <option value="1" {{ 'selected' if airtime_settings.sudani else '' }}>مفعّلة</option>
+                            <option value="0" {{ 'selected' if not airtime_settings.sudani else '' }}>مخفية</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label style="font-size:11px; color:var(--text-muted); display:block; margin-bottom:4px;">MTN</label>
+                        <select name="airtime_mtn">
+                            <option value="1" {{ 'selected' if airtime_settings.mtn else '' }}>مفعّلة</option>
+                            <option value="0" {{ 'selected' if not airtime_settings.mtn else '' }}>مخفية</option>
+                        </select>
+                    </div>
+                </div>
+
                 <label class="field-label">الحد الأدنى للشحن (SDG)</label>
                 <input type="number" name="airtime_min" value="{{ airtime_settings.min }}" required>
                 <label class="field-label">الحد الأعلى للشحن (SDG)</label>
