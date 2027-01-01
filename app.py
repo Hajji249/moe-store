@@ -18,6 +18,10 @@ TELEGRAM_BOT_TOKEN = os.environ.get("TELEGRAM_BOT_TOKEN", "").strip()
 TELEGRAM_CHAT_ID = os.environ.get("TELEGRAM_CHAT_ID", "").strip()
 DB_PATH = "moe_store.db"
 
+# إعدادات حماية تسجيل الدخول
+MAX_LOGIN_ATTEMPTS = 5
+LOCK_SECONDS = 10 * 60  # 10 دقائق
+
 UPLOAD_FOLDER = os.path.join("static", "receipts")
 ALLOWED_EXTENSIONS = {"png", "jpg", "jpeg", "webp"}
 os.makedirs(UPLOAD_FOLDER, exist_ok=True)
@@ -548,6 +552,13 @@ def register():
 @app.route("/login", methods=["GET", "POST"])
 def login():
     init_db()
+    now = time.time()
+    lock_until = session.get("login_lock_until", 0)
+
+    if now < lock_until:
+        wait_minutes = max(1, int((lock_until - now + 59) // 60))
+        return render_template("auth.html", mode="login", locked=True, wait_minutes=wait_minutes)
+
     if request.method == "POST":
         identifier = request.form.get("identifier", "").strip()
         password = request.form.get("password", "")
@@ -560,13 +571,25 @@ def login():
         conn.close()
 
         if user and check_password_hash(user["password_hash"], password):
+            session.pop("login_attempts", None)
+            session.pop("login_lock_until", None)
             session["user_id"] = user["id"]
             flash("مرحباً بعودتك!", "success")
             return redirect(url_for("account"))
 
-        flash("البريد الإلكتروني/رقم الهاتف أو كلمة المرور غير صحيحة", "error")
+        attempts = session.get("login_attempts", 0) + 1
+        session["login_attempts"] = attempts
 
-    return render_template("auth.html", mode="login")
+        if attempts >= MAX_LOGIN_ATTEMPTS:
+            session["login_lock_until"] = now + LOCK_SECONDS
+            session["login_attempts"] = 0
+            flash("تم إيقاف محاولات الدخول مؤقتاً لمدة 10 دقائق بسبب تكرار المحاولات الخاطئة.", "error")
+            return render_template("auth.html", mode="login", locked=True, wait_minutes=10)
+
+        remaining = MAX_LOGIN_ATTEMPTS - attempts
+        flash(f"البريد الإلكتروني/رقم الهاتف أو كلمة المرور غير صحيحة. المتبقي لديك {remaining} محاولات.", "error")
+
+    return render_template("auth.html", mode="login", locked=False, wait_minutes=0)
 
 
 @app.route("/logout")
