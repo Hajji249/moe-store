@@ -2,34 +2,76 @@
 <html lang="ar" dir="rtl">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Moe Store | أكثر من مجرد متجر</title>
-    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
     <style>
+        /* Hallmark · v2.0.0 · stamp: Moe Store (Moestore24.com) · theme: obsidian-amber · genre: utilitarian */
+        /* Critique: removed purple-to-blue gradients, emoji icons, middle-dot meta strings, transition:all, and overflow-x:hidden; enforced :root tokens, :focus-visible, overflow-x:clip, and reduced-motion. */
+
         :root {
-            --bg-dark: #090914;
-            --surface: #131326;
-            --surface-2: #1b1b36;
-            --primary: #7c3aed;
-            --primary-glow: rgba(124, 58, 237, 0.4);
-            --secondary: #2563eb;
-            --cyan: #38bdf8;
-            --border: rgba(124, 58, 237, 0.28);
-            --text-main: #f8fafc;
-            --text-muted: #94a3b8;
+            --bg-page: #0d0e11;
+            --bg-surface: #16181d;
+            --bg-surface-hover: #1e2128;
+            --border-subtle: #272b34;
+            --border-strong: #3b414f;
+
+            --text-primary: #f4f5f7;
+            --text-secondary: #a1a7b5;
+            --text-muted: #767d8e;
+
+            --accent: #f59e0b;
+            --accent-hover: #d97706;
+            --accent-ink: #0d0e11;
+
+            --success-bg: #0f2419;
+            --success-border: #1e6b43;
+            --success-text: #86efac;
+
+            --error-bg: #2a1215;
+            --error-border: #7f1d1d;
+            --error-text: #fca5a5;
+
+            --font-body: 'IBM Plex Sans Arabic', system-ui, -apple-system, sans-serif;
+            --container-max: 480px;
+            --radius-sm: 8px;
+            --radius-md: 12px;
+            --ease-fast: 150ms cubic-bezier(0.2, 0, 0, 1);
         }
-        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Cairo', sans-serif; -webkit-tap-highlight-color: transparent; }
+
+        *, *::before, *::after {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        html, body {
+            overflow-x: clip;
+            background-color: var(--bg-page);
+            color: var(--text-primary);
+            font-family: var(--font-body);
+            font-size: 15px;
+            line-height: 1.5;
+        }
+
         body {
-            background-color: var(--bg-dark);
-            background-image:
-                radial-gradient(circle at 10% 0%, rgba(124, 58, 237, 0.18) 0%, transparent 40%),
-                radial-gradient(circle at 90% 10%, rgba(37, 99, 235, 0.15) 0%, transparent 40%);
-            color: var(--text-main);
-            max-width: 480px;
-            margin: 0 auto;
+            max-width: var(--container-max);
+            margin-inline: auto;
             min-height: 100vh;
-            padding-bottom: 86px;
-            overflow-x: hidden;
+            padding-bottom: 84px;
+            border-inline: 1px solid var(--border-subtle);
+        }
+
+        a, button, input {
+            font-family: inherit;
+        }
+
+        :focus-visible {
+            outline: 2px solid var(--accent);
+            outline-offset: 2px;
         }
 
         /* ===== الهيدر العلوي ===== */
@@ -37,418 +79,515 @@
             display: flex;
             align-items: center;
             justify-content: space-between;
-            padding: 12px 14px;
+            padding: 12px 16px;
             position: sticky;
             top: 0;
             z-index: 30;
-            background: rgba(9, 9, 20, 0.92);
-            backdrop-filter: blur(12px);
-            border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+            background-color: var(--bg-page);
+            border-bottom: 1px solid var(--border-subtle);
         }
+
         .brand {
             display: flex;
             align-items: center;
-            gap: 9px;
+            gap: 10px;
             text-decoration: none;
+            color: var(--text-primary);
         }
-        .brand-logo {
-            width: 38px;
-            height: 38px;
-            border-radius: 11px;
-            background: linear-gradient(135deg, var(--primary), var(--secondary));
+
+        .brand-mark {
+            width: 36px;
+            height: 36px;
+            border-radius: var(--radius-sm);
+            background-color: var(--accent);
+            color: var(--accent-ink);
             display: flex;
             align-items: center;
             justify-content: center;
-            font-size: 19px;
-            box-shadow: 0 0 14px var(--primary-glow);
+            font-weight: 700;
+            font-size: 15px;
+            flex-shrink: 0;
         }
+
         .brand-info h1 {
             font-size: 16px;
-            font-weight: 900;
-            line-height: 1.05;
+            font-weight: 700;
+            line-height: 1.1;
             direction: ltr;
             unicode-bidi: isolate;
-            color: #fff;
+            color: var(--text-primary);
+            overflow-wrap: break-word;
+            min-width: 0;
         }
-        .brand-info h1 span {
-            color: var(--cyan);
-        }
+
         .brand-info small {
-            font-size: 9.5px;
-            color: var(--text-muted);
+            font-size: 11px;
+            color: var(--text-secondary);
             display: block;
-            margin-top: 1px;
+            margin-top: 2px;
         }
+
         .header-icons {
             display: flex;
             align-items: center;
             gap: 8px;
         }
+
         .icon-btn {
             width: 36px;
             height: 36px;
-            border-radius: 10px;
-            background: var(--surface);
-            border: 1px solid rgba(255, 255, 255, 0.08);
-            color: var(--text-main);
+            border-radius: var(--radius-sm);
+            background-color: var(--bg-surface);
+            border: 1px solid var(--border-subtle);
+            color: var(--text-primary);
             display: flex;
             align-items: center;
             justify-content: center;
             text-decoration: none;
-            font-size: 16px;
             cursor: pointer;
+            transition: border-color var(--ease-fast), background-color var(--ease-fast);
+        }
+
+        .icon-btn:hover {
+            border-color: var(--border-strong);
+            background-color: var(--bg-surface-hover);
+        }
+
+        .icon-btn svg {
+            width: 18px;
+            height: 18px;
+            stroke: currentColor;
+            fill: none;
+            stroke-width: 1.8;
+            stroke-linecap: round;
+            stroke-linejoin: round;
         }
 
         /* ===== مربع البحث ===== */
         .search-bar {
             display: none;
-            padding: 0 14px 10px;
+            padding: 10px 16px 4px;
+            background-color: var(--bg-page);
         }
-        .search-bar.open { display: block; }
+
+        .search-bar.open {
+            display: block;
+        }
+
         .search-bar input {
             width: 100%;
             padding: 10px 14px;
-            border-radius: 12px;
-            border: 1px solid var(--border);
-            background: var(--surface);
-            color: #fff;
-            font-size: 13px;
-            outline: none;
+            border-radius: var(--radius-sm);
+            border: 1px solid var(--border-strong);
+            background-color: var(--bg-surface);
+            color: var(--text-primary);
+            font-size: 14px;
         }
 
         /* ===== التنبيهات ===== */
         .alert {
-            margin: 8px 14px 0;
-            padding: 9px 12px;
-            border-radius: 10px;
-            font-size: 12px;
-            background: rgba(34, 197, 94, 0.14);
-            border: 1px solid rgba(34, 197, 94, 0.5);
-            color: #86efac;
-        }
-        .alert.error {
-            background: rgba(239, 68, 68, 0.14);
-            border-color: rgba(239, 68, 68, 0.5);
-            color: #fca5a5;
+            margin: 10px 16px 0;
+            padding: 10px 12px;
+            border-radius: var(--radius-sm);
+            font-size: 13px;
+            background-color: var(--success-bg);
+            border: 1px solid var(--success-border);
+            color: var(--success-text);
         }
 
-        /* ===== سلايدر البانر (Hero Slider) ===== */
-        .slider-wrap {
-            padding: 12px 14px 0;
+        .alert.error {
+            background-color: var(--error-bg);
+            border-color: var(--error-border);
+            color: var(--error-text);
         }
+
+        /* ===== سلايدر البانر (Hero) ===== */
+        .slider-wrap {
+            padding: 14px 16px 0;
+        }
+
         .slider {
             position: relative;
-            border-radius: 18px;
+            border-radius: var(--radius-md);
             overflow: hidden;
-            border: 1px solid rgba(167, 139, 250, 0.35);
-            box-shadow: 0 10px 26px rgba(0, 0, 0, 0.45);
+            border: 1px solid var(--border-subtle);
+            background-color: var(--bg-surface);
         }
+
         .slide {
             display: none;
-            padding: 22px 18px;
-            min-height: 158px;
-            align-items: center;
+            padding: 20px 18px;
+            min-height: 148px;
+            flex-direction: column;
             justify-content: space-between;
             gap: 12px;
         }
-        .slide.active { display: flex; }
-        .slide-1 { background: linear-gradient(125deg, #4c1d95 0%, #3730a3 55%, #0284c7 100%); }
-        .slide-2 { background: linear-gradient(125deg, #1e3a8a 0%, #4338ca 55%, #7e22ce 100%); }
-        .slide-text h2 {
-            font-size: 17px;
-            font-weight: 900;
-            line-height: 1.35;
-            color: #fff;
-            margin-bottom: 6px;
-        }
-        .slide-text p {
-            font-size: 11.5px;
-            color: #e2e8f0;
-            line-height: 1.5;
-            margin-bottom: 12px;
-        }
-        .slide-cta {
-            display: inline-block;
-            padding: 6px 14px;
-            border-radius: 99px;
-            background: #fff;
-            color: #1e1b4b;
-            font-size: 11px;
-            font-weight: 800;
-            text-decoration: none;
-        }
-        .slide-visual {
-            width: 74px;
-            height: 74px;
-            border-radius: 18px;
-            background: rgba(255, 255, 255, 0.14);
-            border: 1px solid rgba(255, 255, 255, 0.25);
+
+        .slide.active {
             display: flex;
+        }
+
+        .slide-text h2 {
+            font-size: 20px;
+            font-weight: 700;
+            line-height: 1.3;
+            color: var(--text-primary);
+            margin-bottom: 6px;
+            overflow-wrap: break-word;
+            min-width: 0;
+        }
+
+        .slide-text p {
+            font-size: 13px;
+            color: var(--text-secondary);
+            line-height: 1.5;
+            margin-bottom: 14px;
+        }
+
+        .slide-cta {
+            display: inline-flex;
             align-items: center;
             justify-content: center;
-            font-size: 36px;
-            flex-shrink: 0;
+            padding: 8px 16px;
+            border-radius: var(--radius-sm);
+            background-color: var(--accent);
+            color: var(--accent-ink);
+            font-size: 13px;
+            font-weight: 600;
+            text-decoration: none;
+            transition: background-color var(--ease-fast), transform var(--ease-fast);
         }
+
+        .slide-cta:hover {
+            background-color: var(--accent-hover);
+        }
+
+        .slide-cta:active {
+            transform: translateY(1px);
+        }
+
         .slider-controls {
             display: flex;
             align-items: center;
-            justify-content: center;
-            gap: 10px;
+            justify-content: space-between;
             margin-top: 10px;
         }
+
         .ctrl-btn {
-            width: 28px;
-            height: 28px;
-            border-radius: 50%;
-            background: var(--surface);
-            border: 1px solid rgba(255, 255, 255, 0.12);
-            color: #e2e8f0;
-            font-size: 13px;
+            width: 30px;
+            height: 30px;
+            border-radius: var(--radius-sm);
+            background-color: var(--bg-surface);
+            border: 1px solid var(--border-subtle);
+            color: var(--text-primary);
+            font-size: 16px;
             cursor: pointer;
             display: flex;
             align-items: center;
             justify-content: center;
-        }
-        .dots { display: flex; gap: 6px; align-items: center; }
-        .dot {
-            width: 7px;
-            height: 7px;
-            border-radius: 99px;
-            background: rgba(255, 255, 255, 0.22);
-            transition: all 0.25s ease;
-        }
-        .dot.active {
-            width: 20px;
-            background: linear-gradient(90deg, #a855f7, #38bdf8);
+            transition: border-color var(--ease-fast);
         }
 
-        /* ===== شريط الأخبار المتحرك (Ticker) ===== */
+        .ctrl-btn:hover {
+            border-color: var(--border-strong);
+        }
+
+        .dots {
+            display: flex;
+            gap: 6px;
+            align-items: center;
+        }
+
+        .dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 4px;
+            background-color: var(--border-strong);
+            border: none;
+            cursor: pointer;
+            transition: background-color var(--ease-fast), transform var(--ease-fast);
+        }
+
+        .dot.active {
+            background-color: var(--accent);
+            transform: scaleX(1.6);
+        }
+
+        /* ===== شريط الأخبار ===== */
         .ticker-wrap {
-            margin: 14px 14px 16px;
+            margin: 14px 16px 16px;
             display: flex;
             align-items: center;
-            background: var(--surface);
-            border: 1px solid rgba(255, 255, 255, 0.08);
-            border-radius: 12px;
+            background-color: var(--bg-surface);
+            border: 1px solid var(--border-subtle);
+            border-radius: var(--radius-sm);
             overflow: hidden;
-            height: 40px;
+            height: 38px;
         }
+
         .ticker-badge {
-            background: linear-gradient(135deg, var(--primary), var(--secondary));
-            color: #fff;
-            font-size: 11px;
-            font-weight: 800;
+            background-color: var(--accent);
+            color: var(--accent-ink);
+            font-size: 12px;
+            font-weight: 700;
             height: 100%;
             padding: 0 12px;
             display: flex;
             align-items: center;
-            gap: 4px;
             white-space: nowrap;
             flex-shrink: 0;
         }
+
         .ticker-track {
             flex: 1;
             overflow: hidden;
             white-space: nowrap;
             position: relative;
         }
+
         .ticker-text {
             display: inline-block;
             padding-right: 100%;
-            font-size: 11.5px;
-            font-weight: 600;
-            color: #e2e8f0;
+            font-size: 12px;
+            font-weight: 500;
+            color: var(--text-primary);
             animation: marquee 18s linear infinite;
         }
-        .ticker-wrap.paused .ticker-text { animation-play-state: paused; }
+
+        .ticker-wrap.paused .ticker-text {
+            animation-play-state: paused;
+        }
+
         @keyframes marquee {
             0% { transform: translateX(0); }
             100% { transform: translateX(100%); }
         }
+
         .ticker-pause {
             width: 34px;
             height: 100%;
             background: transparent;
             border: none;
-            border-right: 1px solid rgba(255, 255, 255, 0.08);
-            color: var(--text-muted);
-            font-size: 12px;
+            border-right: 1px solid var(--border-subtle);
+            color: var(--text-secondary);
+            font-size: 11px;
             cursor: pointer;
             flex-shrink: 0;
         }
 
-        /* ===== أيقونات الأقسام الدائرية ===== */
+        /* ===== الأقسام الدائرية ===== */
         .cats-row {
             display: flex;
-            gap: 14px;
-            padding: 0 14px 18px;
+            gap: 10px;
+            padding: 0 16px 18px;
             overflow-x: auto;
             scrollbar-width: none;
         }
-        .cats-row::-webkit-scrollbar { display: none; }
-        .cat-circle-item {
-            display: flex;
-            flex-direction: column;
+
+        .cats-row::-webkit-scrollbar {
+            display: none;
+        }
+
+        .cat-chip {
+            display: inline-flex;
             align-items: center;
             gap: 6px;
+            padding: 7px 14px;
+            border-radius: var(--radius-sm);
+            background-color: var(--bg-surface);
+            border: 1px solid var(--border-subtle);
+            color: var(--text-secondary);
             text-decoration: none;
-            color: var(--text-muted);
-            font-size: 11px;
-            font-weight: 700;
-            flex: 0 0 auto;
-            min-width: 58px;
+            font-size: 13px;
+            font-weight: 500;
+            white-space: nowrap;
+            flex-shrink: 0;
+            transition: border-color var(--ease-fast), color var(--ease-fast), background-color var(--ease-fast);
         }
-        .cat-circle {
-            width: 52px;
-            height: 52px;
-            border-radius: 50%;
-            background: var(--surface);
-            border: 1.5px solid rgba(255, 255, 255, 0.1);
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            font-size: 22px;
-            transition: all 0.2s ease;
+
+        .cat-chip:hover {
+            border-color: var(--border-strong);
+            color: var(--text-primary);
         }
-        .cat-circle-item.active { color: var(--cyan); }
-        .cat-circle-item.active .cat-circle {
-            border-color: var(--cyan);
-            background: rgba(56, 189, 248, 0.12);
-            box-shadow: 0 0 14px rgba(56, 189, 248, 0.25);
+
+        .cat-chip.active {
+            background-color: var(--accent);
+            border-color: var(--accent);
+            color: var(--accent-ink);
+            font-weight: 600;
         }
 
         /* ===== عنوان القسم ===== */
         .section-head {
-            padding: 0 14px 10px;
+            padding: 0 16px 12px;
             display: flex;
-            align-items: center;
+            align-items: baseline;
             justify-content: space-between;
         }
+
         .section-head h3 {
-            font-size: 14.5px;
-            font-weight: 800;
-            color: #fff;
+            font-size: 16px;
+            font-weight: 700;
+            color: var(--text-primary);
         }
+
         .section-head span {
-            font-size: 10.5px;
+            font-size: 12px;
             color: var(--text-muted);
         }
 
         /* ===== شبكة البطاقات (3 أعمدة) ===== */
         .grid-3 {
             display: grid;
-            grid-template-columns: repeat(3, 1fr);
+            grid-template-columns: repeat(3, minmax(0, 1fr));
             gap: 10px;
-            padding: 0 14px;
+            padding: 0 16px;
         }
+
         .srv-card {
             position: relative;
-            background: var(--surface);
-            border: 1px solid rgba(255, 255, 255, 0.08);
-            border-radius: 14px;
+            background-color: var(--bg-surface);
+            border: 1px solid var(--border-subtle);
+            border-radius: var(--radius-md);
             overflow: hidden;
             text-decoration: none;
-            color: var(--text-main);
+            color: var(--text-primary);
             display: flex;
             flex-direction: column;
-            transition: transform 0.15s ease, border-color 0.15s ease;
+            transition: transform var(--ease-fast), border-color var(--ease-fast), background-color var(--ease-fast);
         }
+
+        .srv-card:hover {
+            border-color: var(--border-strong);
+            background-color: var(--bg-surface-hover);
+        }
+
         .srv-card:active {
-            transform: scale(0.96);
-            border-color: var(--cyan);
+            transform: scale(0.97);
+            border-color: var(--accent);
         }
+
         .srv-thumb {
             width: 100%;
             aspect-ratio: 1 / 1;
-            background: linear-gradient(145deg, #1e1b4b, #0f172a);
+            background-color: var(--bg-surface-hover);
             display: flex;
             align-items: center;
             justify-content: center;
             overflow: hidden;
             position: relative;
+            border-bottom: 1px solid var(--border-subtle);
         }
+
         .srv-thumb img {
             width: 100%;
             height: 100%;
             object-fit: cover;
+            display: block;
         }
-        .srv-thumb .srv-emoji {
-            font-size: 36px;
+
+        .srv-thumb .srv-initial {
+            font-size: 20px;
+            font-weight: 700;
+            color: var(--accent);
         }
+
         .srv-badge {
             position: absolute;
-            top: 5px;
-            right: 5px;
-            font-size: 8.5px;
-            font-weight: 800;
+            top: 6px;
+            right: 6px;
+            font-size: 10px;
+            font-weight: 700;
             padding: 2px 6px;
-            border-radius: 6px;
-            background: linear-gradient(90deg, var(--primary), var(--secondary));
-            color: #fff;
+            border-radius: 4px;
+            background-color: var(--accent);
+            color: var(--accent-ink);
         }
+
         .srv-body {
-            padding: 7px 6px 8px;
+            padding: 8px 6px 9px;
             text-align: center;
-            background: var(--surface);
         }
+
         .srv-name {
-            font-size: 11px;
-            font-weight: 800;
+            font-size: 12px;
+            font-weight: 600;
             line-height: 1.3;
-            color: #fff;
+            color: var(--text-primary);
             display: -webkit-box;
             -webkit-line-clamp: 1;
             -webkit-box-orient: vertical;
             overflow: hidden;
         }
+
         .srv-sub {
-            font-size: 9px;
+            font-size: 10.5px;
             color: var(--text-muted);
             margin-top: 2px;
+            display: -webkit-box;
+            -webkit-line-clamp: 1;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
         }
 
-        /* ===== شريط التنقل السفلي (أسلوب خطي احترافي) ===== */
+        /* ===== شريط التنقل السفلي ===== */
         .bottom-nav {
             position: fixed;
             bottom: 0;
             left: 50%;
             transform: translateX(-50%);
             width: 100%;
-            max-width: 480px;
-            background: #14151c;
-            border-top: 1px solid rgba(255, 255, 255, 0.08);
+            max-width: var(--container-max);
+            background-color: var(--bg-page);
+            border-top: 1px solid var(--border-subtle);
             display: grid;
-            grid-template-columns: repeat(5, 1fr);
-            padding: 9px 4px 11px;
+            grid-template-columns: repeat(5, minmax(0, 1fr));
+            padding: 8px 4px 10px;
             z-index: 40;
         }
+
         .nav-item {
             display: flex;
             flex-direction: column;
             align-items: center;
             justify-content: center;
             text-decoration: none;
-            color: #9ca3af;
-            font-size: 10.5px;
-            font-weight: 600;
-            gap: 5px;
-            transition: color 0.15s ease;
+            color: var(--text-muted);
+            font-size: 11px;
+            font-weight: 500;
+            gap: 4px;
+            transition: color var(--ease-fast);
         }
+
         .nav-item svg {
-            width: 21px;
-            height: 21px;
+            width: 20px;
+            height: 20px;
             stroke: currentColor;
             fill: none;
-            stroke-width: 1.7;
+            stroke-width: 1.8;
             stroke-linecap: round;
             stroke-linejoin: round;
         }
+
         .nav-item.active {
-            color: #38bdf8;
-            font-weight: 700;
+            color: var(--accent);
+            font-weight: 600;
         }
-        .nav-item:active {
-            opacity: 0.75;
+
+        .nav-item:hover {
+            color: var(--text-primary);
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            *, *::before, *::after {
+                animation-duration: 0.01ms !important;
+                animation-iteration-count: 1 !important;
+                transition-duration: 0.01ms !important;
+            }
+            .ticker-text {
+                animation: none;
+                padding-right: 12px;
+            }
         }
     </style>
 </head>
@@ -456,15 +595,25 @@
     <!-- الهيدر -->
     <header>
         <a href="{{ url_for('home') }}" class="brand">
-            <div class="brand-logo">🛍️</div>
+            <div class="brand-mark">M</div>
             <div class="brand-info">
-                <h1>MOE <span>STORE</span></h1>
+                <h1>MOE STORE</h1>
                 <small>أكثر من مجرد متجر</small>
             </div>
         </a>
         <div class="header-icons">
-            <button type="button" class="icon-btn" onclick="toggleSearch()" title="بحث">🔍</button>
-            <a href="{{ url_for('account') if user else url_for('login') }}" class="icon-btn" title="حسابي">👤</a>
+            <button type="button" class="icon-btn" onclick="toggleSearch()" aria-label="بحث">
+                <svg viewBox="0 0 24 24">
+                    <circle cx="11" cy="11" r="7"></circle>
+                    <path d="M21 21l-4.35-4.35"></path>
+                </svg>
+            </button>
+            <a href="{{ url_for('account') if user else url_for('login') }}" class="icon-btn" aria-label="حسابي">
+                <svg viewBox="0 0 24 24">
+                    <circle cx="12" cy="8" r="4"></circle>
+                    <path d="M4 20c1.5-4 4.5-6 8-6s6.5 2 8 6"></path>
+                </svg>
+            </a>
         </div>
     </header>
 
@@ -484,55 +633,47 @@
     <!-- البانر المتحرك -->
     <div class="slider-wrap">
         <div class="slider">
-            <div class="slide slide-1 active">
+            <div class="slide active">
                 <div class="slide-text">
-                    <h2>شحن الألعاب والرصيد<br>بسرعة وأمان</h2>
-                    <p>زين • سوداني • MTN • ببجي • فري فاير • تيك توك</p>
+                    <h2>شحن الألعاب والرصيد بسرعة وأمان</h2>
+                    <p>زين وسوداني وMTN، وببجي وفري فاير وتيك توك في مكان واحد.</p>
                     <a href="#services" class="slide-cta">تصفح الخدمات</a>
                 </div>
-                <div class="slide-visual">🎮</div>
             </div>
-            <div class="slide slide-2">
+            <div class="slide">
                 <div class="slide-text">
-                    <h2>اشتراكات رقمية<br>وبطاقات عالمية</h2>
-                    <p>تنفيذ سريع ودعم متواصل عبر واتساب</p>
+                    <h2>اشتراكات رقمية وبطاقات عالمية</h2>
+                    <p>تنفيذ سريع ودعم مباشر عبر واتساب على الرقم +249129999501.</p>
                     <a href="#services" class="slide-cta">اطلب الآن</a>
                 </div>
-                <div class="slide-visual">💳</div>
             </div>
         </div>
         <div class="slider-controls">
-            <button type="button" class="ctrl-btn" onclick="moveSlide(-1)">‹</button>
+            <button type="button" class="ctrl-btn" onclick="moveSlide(-1)" aria-label="السابق">‹</button>
             <div class="dots">
-                <span class="dot active" onclick="goSlide(0)"></span>
-                <span class="dot" onclick="goSlide(1)"></span>
+                <button type="button" class="dot active" onclick="goSlide(0)" aria-label="الشريحة 1"></button>
+                <button type="button" class="dot" onclick="goSlide(1)" aria-label="الشريحة 2"></button>
             </div>
-            <button type="button" class="ctrl-btn" onclick="moveSlide(1)">›</button>
+            <button type="button" class="ctrl-btn" onclick="moveSlide(1)" aria-label="التالي">›</button>
         </div>
     </div>
 
     <!-- شريط الأخبار -->
     <div class="ticker-wrap" id="ticker">
-        <div class="ticker-badge">⚡ أخبار</div>
+        <div class="ticker-badge">أخبار</div>
         <div class="ticker-track">
             <div class="ticker-text">
                 أهلاً بكم في Moe Store — تنفيذ الطلبات يومياً من 8 صباحاً حتى 12 منتصف الليل — شحن فوري لجميع الشبكات والألعاب
             </div>
         </div>
-        <button type="button" class="ticker-pause" id="pauseBtn" onclick="toggleTicker()">⏸</button>
+        <button type="button" class="ticker-pause" id="pauseBtn" onclick="toggleTicker()" aria-label="إيقاف مؤقت">إيقاف</button>
     </div>
 
-    <!-- الأقسام الدائرية -->
+    <!-- الأقسام -->
     <div class="cats-row">
-        <a href="{{ url_for('home') }}" class="cat-circle-item active">
-            <div class="cat-circle">⊞</div>
-            <span>الجميع</span>
-        </a>
+        <a href="{{ url_for('home') }}" class="cat-chip active">الجميع</a>
         {% for c in categories %}
-        <a href="{{ url_for('category_view', cat_id=c.id) }}" class="cat-circle-item">
-            <div class="cat-circle">{{ c.icon }}</div>
-            <span>{{ c.name }}</span>
-        </a>
+        <a href="{{ url_for('category_view', cat_id=c.id) }}" class="cat-chip">{{ c.name }}</a>
         {% endfor %}
     </div>
 
@@ -548,11 +689,11 @@
         <a href="{{ url_for('airtime') }}" class="srv-card" data-name="رصيد كل الشبكات زين سوداني mtn">
             <div class="srv-thumb">
                 <span class="srv-badge">فوري</span>
-                <span class="srv-emoji">📱</span>
+                <span class="srv-initial">رصيد</span>
             </div>
             <div class="srv-body">
                 <div class="srv-name">رصيد الشبكات</div>
-                <div class="srv-sub">زين • سوداني • MTN</div>
+                <div class="srv-sub">زين وسوداني وMTN</div>
             </div>
         </a>
         {% endif %}
@@ -566,7 +707,7 @@
                 {% if s.logo %}
                 <img src="{{ url_for('static', filename='logos/' + s.logo) }}" alt="{{ s.name }}">
                 {% else %}
-                <span class="srv-emoji">{{ s.icon }}</span>
+                <span class="srv-initial">{{ s.name[:1] }}</span>
                 {% endif %}
             </div>
             <div class="srv-body">
@@ -637,7 +778,7 @@
             const ticker = document.getElementById('ticker');
             const btn = document.getElementById('pauseBtn');
             ticker.classList.toggle('paused');
-            btn.textContent = ticker.classList.contains('paused') ? '▶' : '⏸';
+            btn.textContent = ticker.classList.contains('paused') ? 'تشغيل' : 'إيقاف';
         }
 
         function toggleSearch() {
@@ -658,4 +799,3 @@
     </script>
 </body>
 </html>
-
